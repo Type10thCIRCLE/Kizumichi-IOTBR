@@ -1,20 +1,20 @@
 /* ═════════════════════════════════════════════════════════════════════
-   gimmicks/zenis.js — Zenis Anima vs Kaden (solo duel)
+   gimmicks/zenis.js — Zenis Anima vs Shiki (solo duel)
    ─────────────────────────────────────────────────────────────────────
    Load AFTER js/battle-engine.js and set  gimmick: 'zenis',
-   enemies: ['zenis_duel'], party: 'kaden_solo'  in the HTML.
-   The enemy (zenis_duel) and the solo loadout (kaden_solo) live in
+   enemies: ['zenis_duel'], party: 'shiki_solo'  in the HTML.
+   The enemy (zenis_duel) and the solo loadout (shiki_solo) live in
    js/battle-engine.js like every other enemy / party preset; this file
    only holds the mechanics.
 
    Everything here is built from Zenis's debut in Chapter IV:
 
      Assessment        "the brief sweep of someone cataloguing variables"
-     Inside the Arc    he steps forward, inside the arc of Kaden's draw
+     Inside the Arc    he steps forward, inside the arc of Shiki's draw
      The Correction    point-blank Ether burst — "not a strike, a correction"
      Suppression Field the field he built for Iris in Rervite
      Tidal Presence    "the way the ocean is present when you’re standing at the edge"
-     Still Here        the one uncontrolled moment (Kaden asks about his brother)
+     Still Here        the one uncontrolled moment (Shiki asks about his brother)
      Gathering Depth → Twenty-Four Years
                        "a sliver of what it held" — the telegraphed heavy hit
 
@@ -23,7 +23,7 @@
                   walked away. Default: he withdraws at 35% HP and that
                   counts as the win. Set 0 to fight him to the death.
      • mercy      "He didn’t drive it deep." The first blow that would kill
-                  Kaden is pulled at the last instant, leaving him on 1 HP.
+                  Shiki is pulled at the last instant, leaving him on 1 HP.
 
    Needs no extra CSS file — styles are injected below.
    ═════════════════════════════════════════════════════════════════════ */
@@ -72,7 +72,7 @@ window.GIMMICKS.zenis = true;
   #zen-speech.on{opacity:1}
   #zen-speech .zs-who{font:400 .6rem -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif;letter-spacing:.34em;color:#8f99c0;margin-bottom:.5rem}
   #zen-speech .zs-text{font:italic 300 1.35rem/1.5 -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif;color:#eef1ff;text-shadow:0 2px 18px #000,0 0 30px #000}
-  #zen-speech.kaden .zs-who{color:#6f95e8}`;
+  #zen-speech.shiki .zs-who{color:#6f95e8}`;
   document.head.appendChild(style);
 
   document.body.insertAdjacentHTML('beforeend', `
@@ -88,14 +88,14 @@ window.GIMMICKS.zenis = true;
   function say(text, who, ms) {
     who = who || 'ZENIS'; ms = ms || 3000;
     const box = el('zen-speech');
-    box.className = who === 'KADEN' ? 'kaden' : '';
+    box.className = who === 'SHIKI' ? 'shiki' : '';
     box.querySelector('.zs-who').textContent = who;
     box.querySelector('.zs-text').textContent = '“' + text + '”';
     void box.offsetWidth;
     box.classList.add('on');
     clearTimeout(_sayT);
     _sayT = setTimeout(() => box.classList.remove('on'), ms);
-    addLog(`${who === 'KADEN' ? 'Kaden' : 'Zenis'}: “${text}”`, 'sub');
+    addLog(`${who === 'SHIKI' ? 'Shiki' : 'Zenis'}: “${text}”`, 'sub');
   }
 
   function zHud() {
@@ -119,7 +119,7 @@ window.GIMMICKS.zenis = true;
      4. HELPERS
      ═══════════════════════════════════════════════════════════════════ */
   function zen() { return state.enemies.find(e => e.isZenis); }
-  function kad() { return state.party.find(p => p.id === 'kaden'); }
+  function kad() { return state.party.find(p => p.id === 'shiki'); }
 
   // Phase transitions. Capacity is the fraction of his power he is using —
   // it multiplies every hit. He never gets near a full draw.
@@ -156,7 +156,7 @@ window.GIMMICKS.zenis = true;
     if (!z.staggered) z.stagger = Math.min(z.staggerMax - 1, z.stagger + z.staggerMax * frac);
   }
 
-  // One Zenis hit on Kaden. Handles evade, capacity scaling, Read stacks and
+  // One Zenis hit on Shiki. Handles evade, capacity scaling, Read stacks and
   // the mercy clause.
   async function zHit(z, target, o) {
     if (!o.undodgeable && checkDodge(target)) {
@@ -199,7 +199,7 @@ window.GIMMICKS.zenis = true;
     await wait(600);
     say('You have his eyes.', 'ZENIS', 3400);
     await wait(1800);
-    addLog('Something in his face looks almost like regret. Kaden is still standing. Barely.', 'sub');
+    addLog('Something in his face looks almost like regret. Shiki is still standing. Barely.', 'sub');
     await wait(500);
   }
 
@@ -224,7 +224,7 @@ window.GIMMICKS.zenis = true;
     switch (skill.custom) {
 
       case 'assess':
-        addLog('Zenis glances at Kaden once — the brief sweep of someone cataloguing variables.', 'debuff');
+        addLog('Zenis glances at Shiki once — the brief sweep of someone cataloguing variables.', 'debuff');
         z.read = Math.min(3, z.read + 1);
         applyBuff(k, 'atk_slow', 0.8, 2);
         showFloat(k, '◌ READ', 'debuff');
@@ -250,7 +250,7 @@ window.GIMMICKS.zenis = true;
       }
 
       case 'suppress': {
-        addLog('The broad-frequency field closes over Kaden. Kaden’s Ether core goes quiet — registering, not reading.', 'debuff');
+        addLog('The broad-frequency field closes over Shiki. Shiki’s Ether core goes quiet — registering, not reading.', 'debuff');
         applyBuff(k, 'atb_slow', 0.6, 3);
         k.atb *= 0.65;
         const drain = Math.min(k.mp, Math.round(k.maxMp * 0.2));
@@ -269,7 +269,7 @@ window.GIMMICKS.zenis = true;
 
       case 'kit':
         z._kitDone = true;
-        say('Where is my brother?', 'KADEN', 2600);
+        say('Where is my brother?', 'SHIKI', 2600);
         await wait(2400);
         say('Still here.', 'ZENIS', 2300);
         await wait(2000);
@@ -315,7 +315,7 @@ window.GIMMICKS.zenis = true;
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-     6. KADEN'S TURN — Inside the Arc, Requiem clamp, withdrawal
+     6. SHIKI'S TURN — Inside the Arc, Requiem clamp, withdrawal
      ═══════════════════════════════════════════════════════════════════ */
   async function playerAct(actor, skill, targets) {
     const z = zen();
@@ -324,7 +324,7 @@ window.GIMMICKS.zenis = true;
     // ── Inside the Arc: physical strikes are turned back ──
     if (hitsZ && z.arcStance && skill.type === 'physical' && !skill.isOverdrive) {
       if (actor.dodging && checkDodge(actor)) {
-        // Kaden braced and read the step — the correction misses, Zenis is exposed
+        // Shiki braced and read the step — the correction misses, Zenis is exposed
         z.arcStance = false;
         addLog(`${actor.name} reads the step and slips inside the correction — Zenis overextends`, 'dodge');
         showFloat(actor, 'EVADE', 'dodge');

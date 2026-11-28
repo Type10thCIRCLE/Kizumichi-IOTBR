@@ -934,7 +934,7 @@ html { font-size: 16px; }
   }
 
   /* ── Launch ─────────────────────────────────────────── */
-  const fcNormFile = h => String(h == null ? h : h).replace(/(^|\/)((?:c\d+(?:s\d+(?:[._]\d+)?)?)|int\d)(\.html)/i, (m, a, b, c) => a + b.toUpperCase() + c);
+  const fcNormFile = h => String(h == null ? h : h).replace(/(^|\/)((?:c\d+(?:s\d+(?:[._]\d+)?)?)|int\d)(\.html)/i, (m, a, b, c) => a + b.toLowerCase() + c);
   function launchTo(href) {
     href = fcNormFile(href);
     flashOverlay.classList.add('flash');
@@ -961,14 +961,14 @@ html { font-size: 16px; }
       // The save already has file: pointing to the correct next scene.
       try {
         const save = JSON.parse(localStorage.getItem('fc_save') || '{}');
-        launchTo(save.file || 'C2S1.html');
+        launchTo(save.file || 'c2s1.html');
       } catch(e) {
-        launchTo('C2S1.html');
+        launchTo('c2s1.html');
       }
     } else {
       // Genuine new game: clear save and start from the beginning.
       try { localStorage.removeItem('fc_save'); } catch(e) {}
-      launchTo('C1.html');
+      launchTo('c1.html');
     }
   });
   loadBtn.addEventListener('click', () => {
@@ -976,10 +976,10 @@ html { font-size: 16px; }
     // Continue: load from the exact file the save points to.
     try {
       const save = JSON.parse(localStorage.getItem('fc_save') || '{}');
-      const target = save.file || 'C1.html';
+      const target = save.file || 'c1.html';
       launchTo(target);
     } catch(e) {
-      launchTo('C1.html');
+      launchTo('c1.html');
     }
   });
 

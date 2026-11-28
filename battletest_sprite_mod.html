@@ -1946,7 +1946,7 @@ body {
   animation: prose-in 0.3s ease-out 0.88s both;
 }
 
-/* ── Ether-field reading — bottom-left, like Noah's notes ── */
+/* ── Ether-field reading — bottom-left, like Riku's notes ── */
 .trans-field-reading {
   position: absolute;
   bottom: 22px;
@@ -2669,10 +2669,10 @@ const ITEMS_CONFIG = [
 
 const PARTY_CONFIG = [
   {
-    id: 'kaden',
-    name: 'Kaden',
+    id: 'shiki',
+    name: 'Shiki',
     subtitle: 'Gunblade Vanguard',
-    portrait: 'FC-CHAR/kaden.png',
+    portrait: 'FC-CHAR/shiki.png',
     // ── SPRITE MOD: battle-field sprite set ──────────────────
     // standby = idle stance shown between turns
     // attack  = pose shown while lunging in to strike
@@ -2680,9 +2680,9 @@ const PARTY_CONFIG = [
     // Any party member with a `battler` object gets the Fire-Emblem-style
     // "step forward, swing, step back" animation automatically.
     battler: {
-      standby: 'FC-MEDIA/kaden_standby.png',
-      attack:  'FC-MEDIA/kaden_attack.png',
-      damaged: 'FC-MEDIA/kaden_damaged.png'
+      standby: 'FC-MEDIA/shiki_standby.png',
+      attack:  'FC-MEDIA/shiki_attack.png',
+      damaged: 'FC-MEDIA/shiki_damaged.png'
     },
     maxHp: 460,
     maxMp: 90,
@@ -2710,7 +2710,7 @@ const PARTY_CONFIG = [
         effect: 'def_up',
         amount: 0.5,
         duration: 3,
-        desc: 'Kaden plants himself at the front — whole party gains DEF +50% for 3 turns'
+        desc: 'Shiki plants himself at the front — whole party gains DEF +50% for 3 turns'
       },
       {
         name: 'Breach Shot',
@@ -2730,15 +2730,15 @@ const PARTY_CONFIG = [
         effect: 'atk_up',
         amount: 0.35,
         duration: 3,
-        desc: 'Kaden shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
+        desc: 'Shiki shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
       }
     ]
   },
   {
-    id: 'kurt',
-    name: 'Kurt',
+    id: 'azar',
+    name: 'Azar',
     subtitle: 'Fire Specialist',
-    portrait: 'FC-CHAR/kurt.png',
+    portrait: 'FC-CHAR/azar.png',
     maxHp: 360,
     maxMp: 120,
     atk: 75,
@@ -2773,7 +2773,7 @@ const PARTY_CONFIG = [
         effect: 'atk_up',
         amount: 0.45,
         duration: 2,
-        desc: 'Kurt wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
+        desc: 'Azar wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
       },
       {
         name: 'Backdraft',
@@ -2786,10 +2786,10 @@ const PARTY_CONFIG = [
     ]
   },
   {
-    id: 'ava',
-    name: 'Ava',
+    id: 'yumi',
+    name: 'Yumi',
     subtitle: 'Shadow Operative',
-    portrait: 'FC-CHAR/ava.png',
+    portrait: 'FC-CHAR/yumi.png',
     maxHp: 300,
     maxMp: 70,
     atk: 72,
@@ -2807,7 +2807,7 @@ const PARTY_CONFIG = [
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
+        desc: 'Yumi reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
       },
       {
         name: 'Vital Point',
@@ -2825,7 +2825,7 @@ const PARTY_CONFIG = [
         type: 'physical',
         target: 'all',
         piercing: 0.3,
-        desc: 'Ava blurs through every enemy in a single pass, dealing light damage to all targets'
+        desc: 'Yumi blurs through every enemy in a single pass, dealing light damage to all targets'
       },
       {
         name: 'Exploit Weakness',
@@ -2834,7 +2834,7 @@ const PARTY_CONFIG = [
         type: 'physical',
         target: 'single',
         piercing: 0.8,
-        desc: 'Strike the exact seam Ava has already mapped — almost completely bypasses armor'
+        desc: 'Strike the exact seam Yumi has already mapped — almost completely bypasses armor'
       }
     ]
   }
@@ -2843,7 +2843,7 @@ const PARTY_CONFIG = [
 
 // ── OVERDRIVE definitions — keyed by character id ──────────
 const OVERDRIVE_CONFIG = {
-  kaden: {
+  shiki: {
     name: 'REQUIEM',
     desc: 'A cascading sequence of strikes — each hit resonates deeper than the last, tearing open whatever stands in its way',
     skill: {
@@ -2868,9 +2868,9 @@ const OVERDRIVE_CONFIG = {
       flatDamage: 3530
     }
   },
-  ava: {
+  yumi: {
     name: 'BLACK THREAD SEVERANCE',
-    desc: 'Every gap Ava has mapped, every weakness she has read — executed simultaneously in a single precise strike',
+    desc: 'Every gap Yumi has mapped, every weakness she has read — executed simultaneously in a single precise strike',
     skill: {
       name: 'Black Thread Severance',
       type: 'physical',
@@ -2880,9 +2880,9 @@ const OVERDRIVE_CONFIG = {
       flatDamage: 3500
     }
   },
-  kurt: {
+  azar: {
     name: 'BASTION GUARD',
-    desc: 'Kurt locks the field. Every blow the party takes for the rest of the fight is reduced — permanent, unconditional',
+    desc: 'Azar locks the field. Every blow the party takes for the rest of the fight is reduced — permanent, unconditional',
     skill: {
       name: 'Bastion Guard',
       type: 'buff',
@@ -3010,10 +3010,10 @@ let state = {
 let lastTime = 0;
 
 function initParty() {
-  // ── Kaden-only party for this encounter — filter PARTY_CONFIG down
-  // to just his entry. Kurt/Ava configs are left intact above in case
+  // ── Shiki-only party for this encounter — filter PARTY_CONFIG down
+  // to just his entry. Azar/Yumi configs are left intact above in case
   // you want to bring them back into rotation for other battles.
-  return PARTY_CONFIG.filter(cfg => cfg.id === 'kaden').map(cfg => ({
+  return PARTY_CONFIG.filter(cfg => cfg.id === 'shiki').map(cfg => ({
     ...cfg, hp: cfg.maxHp, mp: cfg.maxMp,
     atb: 0, buffs: [], dead: false, isParty: true,
     critNext: false, atbMult: 1.0, defMult: 1.0, atkMult: 1.0,
@@ -4445,7 +4445,7 @@ const VFX = {
   burstByActor(target, actor, isCrit) {
     const { x, y } = this._getCardCenter(target);
     const id = actor ? actor.id : null;
-    if (id === 'kurt') {
+    if (id === 'azar') {
       this.shake(isCrit ? 0.7 : 0.4);
       this.hitFlash(target, 'magic');
       this._drawFlame(x, y, isCrit);
@@ -4638,7 +4638,7 @@ function endBattle(won, fled = false) {
         </div>`;
 
       btn.textContent = '→ Keep Moving';
-      btn.onclick = () => { exitTo('PROCEEDING', () => { window.location.href = 'C2S2.html'; }); };
+      btn.onclick = () => { exitTo('PROCEEDING', () => { window.location.href = 'c2s2.html'; }); };
 
     } else {
       // Show lose layout, hide win layout

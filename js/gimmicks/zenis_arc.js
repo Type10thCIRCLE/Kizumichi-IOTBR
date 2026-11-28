@@ -6,7 +6,7 @@
    thing this file adds is his stance:
 
      Inside the Arc — after he uses it, any physical skill aimed at him
-     is turned back with a counter (The Correction) and costs Kaden his
+     is turned back with a counter (The Correction) and costs Shiki his
      action. Ether skills, items and Evade are unaffected. The stance
      ends the moment Zenis takes any other action. While it is up his
      card glows.
@@ -37,7 +37,7 @@ console.info('[zenis_arc] gimmick loaded');
       return _orig(actor, skill, targets);
     }
 
-    // Kaden attacks into the stance: turned back, answered with a counter
+    // Shiki attacks into the stance: turned back, answered with a counter
     const list = Array.isArray(targets) ? targets : (targets ? [targets] : []);
     if (z.arc && actor.isParty && skill.type === 'physical' && !skill.isOverdrive && list.includes(z)) {
       z.arc = false;

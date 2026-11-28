@@ -244,8 +244,8 @@
 <script>
 window.FC_CONFIG = {
   chapter:  "Part 2 - Chapter 4 - Scene 3 - Dassa and the Facility",
-  file:     "C4S3.html",
-  nextFile: "C4S4.html",
+  file:     "c4s3.html",
+  nextFile: "c4s4.html",
   scenes:   [
     // OPTIMIZE THIS CHAPTER
   {
@@ -276,10 +276,10 @@ window.FC_CONFIG = {
    1. Before loading this file, the page sets window.FC_CONFIG:
 
         window.FC_CONFIG = {
-          chapter:  "Part 1 - Chapter 1 - Scene 1 - Kaden", // shown in pause menu / save
-          file:     "C1.html",       // this page's own filename
-          rawFile:  "C1.html",       // (optional, defaults to `file`)
-          nextFile: "C1S2.html",     // where "advance past the last line" goes
+          chapter:  "Part 1 - Chapter 1 - Scene 1 - Shiki", // shown in pause menu / save
+          file:     "c1.html",       // this page's own filename
+          rawFile:  "c1.html",       // (optional, defaults to `file`)
+          nextFile: "c1s2.html",     // where "advance past the last line" goes
           endCard:  false,           // true = play the title-card outro instead of a plain cut (needs #end-card in the page)
           scenes:   [ ... ]          // the scene array — unchanged from before
         };
@@ -1079,7 +1079,7 @@ document.addEventListener('keydown', (e) => {
    in this file — no HTML edits needed in any chapter page.
 
    How a scene marks someone as introduced: add an `introduces` array to
-   that scene object, e.g. `introduces: ['kaden']`. The keys are whatever
+   that scene object, e.g. `introduces: ['shiki']`. The keys are whatever
    you use in CHARACTER_DB below. The very first time the player reaches
    a scene naming a given key, three things happen: it's remembered in
    localStorage, a "Character Data Added" toast appears in the corner,
@@ -1090,19 +1090,19 @@ document.addEventListener('keydown', (e) => {
    edit names/roles/bios, any time. Portraits point at the same FC-CHAR/
    files already used for in-scene portraits, so no new art is needed. */
 const CHARACTER_DB = {
-  kaden:  { name: 'Kaden Acies',    role: 'Protagonist',
+  shiki:  { name: 'Shiki Acies',    role: 'Protagonist',
             portrait: '',
             bio: "An academy-trained practitioner, following the only lead his brother ever sent him: a letter, and a name." },
-  kurt:   { name: 'Kurt',           role: 'Fire practitioner',
+  azar:   { name: 'Azar',           role: 'Fire practitioner',
             portrait: '',
             bio: "Generous almost to a fault. Has a way of making a room feel warmer than it actually is — literally, sometimes." },
-  sophia: { name: 'Sophia',         role: 'Healer',
+  akari: { name: 'Akari',         role: 'Healer',
             portrait: '',
             bio: "Keeps the group's folder, its schedule, and — when it counts — its people, in one piece." },
-  ava:    { name: 'Ava',            role: 'Scout',
+  yumi:    { name: 'Yumi',            role: 'Scout',
             portrait: '',
             bio: "Trained to be unnoticed rather than hidden. Says the fewest words of anyone, and means the most by them." },
-  noah:   { name: 'Noah',           role: 'Researcher',
+  riku:   { name: 'Riku',           role: 'Researcher',
             portrait: '',
             bio: "Rarely seen without his notebook. Found the anomaly that started all of this." },
   iris:   { name: 'Iris Anima',     role: 'Fugitive of the Anima bloodline',
@@ -1113,8 +1113,8 @@ const CHARACTER_DB = {
             bio: "Fifteen, sharp, and freshly out of hiding. Tends to say what everyone else is already thinking." },
   velda:  { name: 'Professor Velda', role: 'Academy mentor',
             portrait: '',
-            bio: "Kaden's mentor at the Academy, and one of the few people left who actually knew his father." },
-  naomi:  { name: 'Naomi Acies',    role: "Kaden's mother",
+            bio: "Shiki's mentor at the Academy, and one of the few people left who actually knew his father." },
+  naomi:  { name: 'Naomi Acies',    role: "Shiki's mother",
             portrait: '',
             bio: "Kept two hard truths from her son for years — his father's death, and his brother's fate — until she couldn't anymore." },
 };

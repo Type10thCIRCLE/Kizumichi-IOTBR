@@ -88,7 +88,7 @@ const TUT = {
     },
     {
       text: `One final thing: <strong>Overdrive</strong>. When any party member's HP drops below <strong>30%</strong>, their Attack button transforms into a powerful Overdrive ability — unique to each character.<br><br>Overdrives can only be used once per battle, so time them wisely.`,
-      highlight: `Each character's Overdrive is different: Kaden's Requiem chains four escalating strikes. Ava's Black Thread Severance is a single devastating blow. Kurt's Bastion Guard permanently reduces all incoming damage.`,
+      highlight: `Each character's Overdrive is different: Shiki's Requiem chains four escalating strikes. Yumi's Black Thread Severance is a single devastating blow. Azar's Bastion Guard permanently reduces all incoming damage.`,
       btnLabel: 'Understood →'
     },
     {

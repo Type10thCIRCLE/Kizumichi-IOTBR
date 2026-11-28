@@ -505,7 +505,7 @@ const ENEMY_TEMPLATES = {
     canDodge: true,   // human-hybrid — faster and more evasive than a pure construct
     skills: [
       {
-        // Old identity: the reach-arc melee counter that staggered Kaden
+        // Old identity: the reach-arc melee counter that staggered Shiki
         // straight into the bridge railing in the original engagement.
         name: 'Drawer Slam',
         power: 1.4,
@@ -551,7 +551,7 @@ const ENEMY_TEMPLATES = {
       },
       {
         // A cold, precise Ether discharge — the "directive architecture"
-        // Noah flagged in the pre-battle read, drawing on the party's own
+        // Riku flagged in the pre-battle read, drawing on the party's own
         // Ether reserves the way she draws on everything else.
         name: 'Case Closed',
         power: 2.0,
@@ -657,7 +657,7 @@ const ENEMY_TEMPLATES = {
       },
       {
         // Zenis restructures the ambient Ether field around him — the same
-        // 'structured' directive pattern Noah identified from the geological data.
+        // 'structured' directive pattern Riku identified from the geological data.
         // Temporarily raises his own DEF as the field tightens around him.
         name: 'Directive Field',
         power: 0,
@@ -683,7 +683,7 @@ const ENEMY_TEMPLATES = {
     ]
   },
 
-  // ── Zenis Anima — Chapter IV duel  (use with gimmick: zenis_arc, party: 'kaden_solo')
+  // ── Zenis Anima — Chapter IV duel  (use with gimmick: zenis_arc, party: 'shiki_solo')
   zenis_duel: {
     name: 'Zenis Anima',
     subtitle: 'Sovereign of the Assurinlands',
@@ -756,18 +756,18 @@ pattern: [
    4. PARTY / ITEM LOADOUTS
    ═════════════════════════════════════════════════════════════════════ */
 // Party + item loadouts. An encounter picks one with  party: 'stageN'  in its HTML setup.
-//   stage1 — Kaden / Kurt / Ava, 4 skills each        (Gate Warden)
-//   stage2 — Kaden / Kurt / Ava, 8 skills each        (Alley, Tutorial)
+//   stage1 — Shiki / Azar / Yumi, 4 skills each        (Gate Warden)
+//   stage2 — Shiki / Azar / Yumi, 8 skills each        (Alley, Tutorial)
 //   stage3 — + Iris, 8 skills each                    (Anima Lead Soldier, Anima Strike Team, Chain Keeper, Iron Custodian)
 //   stage4 — + Iris, 12 skills each                   (Garrison Raid)
 //
 //   Stat progression (maxHp / maxMp / atk / def / spd) — every stat only ever goes UP stage to stage.
 //                stage1                stage2                stage3                stage4
-//   Kaden   460/ 90/ 68/42/50    640/130/105/46/55    820/175/140/50/65   1100/230/155/58/75
-//   Kurt    360/120/ 75/24/45    480/160/ 80/60/48    650/230/ 90/90/56    820/270/105/110/62
-//   Ava     300/ 70/ 72/20/110   360/110/ 85/24/110   420/150/100/30/110   560/190/115/40/110
+//   Shiki   460/ 90/ 68/42/50    640/130/105/46/55    820/175/140/50/65   1100/230/155/58/75
+//   Azar    360/120/ 75/24/45    480/160/ 80/60/48    650/230/ 90/90/56    820/270/105/110/62
+//   Yumi     300/ 70/ 72/20/110   360/110/ 85/24/110   420/150/100/30/110   560/190/115/40/110
 //   Iris      —                    —                  450/210/100/50/65    600/250/115/60/70
-//   Ava keeps SPD 110 (the party's fastest) at every stage.
+//   Yumi keeps SPD 110 (the party's fastest) at every stage.
 const ITEMS_BASIC = [
   // ── Heal HP ──────────────────────────────────────────────
   {
@@ -1173,8 +1173,8 @@ const ITEMS_FULL = [
 const PARTY_PRESETS = {
   stage1: { party: [
   {
-    id: 'kaden',
-    name: 'Kaden',
+    id: 'shiki',
+    name: 'Shiki',
     subtitle: 'Vanguard Striker',
     maxHp: 460,
     maxMp: 90,
@@ -1202,7 +1202,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.5,
         duration: 3,
-        desc: 'Kaden plants himself at the front — whole party gains DEF +50% for 3 turns'
+        desc: 'Shiki plants himself at the front — whole party gains DEF +50% for 3 turns'
       },
       {
         name: 'Fault Line',
@@ -1222,13 +1222,13 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.35,
         duration: 3,
-        desc: 'Kaden shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
+        desc: 'Shiki shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
       }
     ]
   },
   {
-    id: 'kurt',
-    name: 'Kurt',
+    id: 'azar',
+    name: 'Azar',
     subtitle: 'Fire Specialist',
     maxHp: 360,
     maxMp: 120,
@@ -1264,7 +1264,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.45,
         duration: 2,
-        desc: 'Kurt wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
+        desc: 'Azar wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
       },
       {
         name: 'Backdraft',
@@ -1277,8 +1277,8 @@ const PARTY_PRESETS = {
     ]
   },
   {
-    id: 'ava',
-    name: 'Ava',
+    id: 'yumi',
+    name: 'Yumi',
     subtitle: 'Shadow Operative',
     maxHp: 300,
     maxMp: 70,
@@ -1297,7 +1297,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
+        desc: 'Yumi reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
       },
       {
         name: 'Vital Point',
@@ -1315,7 +1315,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.3,
-        desc: 'Ava blurs through every enemy in a single pass, dealing light damage to all targets'
+        desc: 'Yumi blurs through every enemy in a single pass, dealing light damage to all targets'
       },
       {
         name: 'Exploit Weakness',
@@ -1324,7 +1324,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.8,
-        desc: 'Strike the exact seam Ava has already mapped — almost completely bypasses armor'
+        desc: 'Strike the exact seam Yumi has already mapped — almost completely bypasses armor'
       }
     ]
   }
@@ -1332,8 +1332,8 @@ const PARTY_PRESETS = {
 
   stage2: { party: [
   {
-    id: 'kaden',
-    name: 'Kaden',
+    id: 'shiki',
+    name: 'Shiki',
     subtitle: 'Vanguard Striker',
     maxHp: 640,
     maxMp: 130,
@@ -1361,7 +1361,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.5,
         duration: 3,
-        desc: 'Kaden plants himself at the front — whole party gains DEF +50% for 3 turns'
+        desc: 'Shiki plants himself at the front — whole party gains DEF +50% for 3 turns'
       },
       {
         name: 'Fault Line',
@@ -1381,7 +1381,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.35,
         duration: 3,
-        desc: 'Kaden shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
+        desc: 'Shiki shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
       },
       {
         name: 'Steel Surge',
@@ -1390,7 +1390,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.35,
-        desc: 'Kaden charges through the line with overwhelming force, striking every enemy with crushing impact'
+        desc: 'Shiki charges through the line with overwhelming force, striking every enemy with crushing impact'
       },
       {
         name: 'Iron Resolve',
@@ -1401,7 +1401,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.8,
         duration: 2,
-        desc: 'Kaden braces the team against the worst — DEF +80% for 2 turns, a brief but powerful shield'
+        desc: 'Shiki braces the team against the worst — DEF +80% for 2 turns, a brief but powerful shield'
       },
       {
         name: 'Crossfall',
@@ -1410,7 +1410,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.6,
-        desc: 'Kaden commits his whole frame to one crossing motion — his hardest hitting single strike'
+        desc: 'Shiki commits his whole frame to one crossing motion — his hardest hitting single strike'
       },
       {
         name: 'Vanguard Oath',
@@ -1421,13 +1421,13 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.6,
         duration: 2,
-        desc: 'Kaden swears on the front line — the whole party surges with ATK +60% for 2 turns, his most powerful war cry'
+        desc: 'Shiki swears on the front line — the whole party surges with ATK +60% for 2 turns, his most powerful war cry'
       }
     ]
   },
   {
-    id: 'kurt',
-    name: 'Kurt',
+    id: 'azar',
+    name: 'Azar',
     subtitle: 'Flame Bulwark',
     maxHp: 480,
     maxMp: 160,
@@ -1452,7 +1452,7 @@ const PARTY_PRESETS = {
         power: 1.8,
         type: 'magic',
         target: 'single',
-        desc: 'Collapse all heat to a single scorching focal point — Kurt\'s strongest offensive fire'
+        desc: 'Collapse all heat to a single scorching focal point — Azar\'s strongest offensive fire'
       },
       {
         name: 'Ignition Aura',
@@ -1463,7 +1463,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.45,
         duration: 2,
-        desc: 'Kurt wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
+        desc: 'Azar wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
       },
       {
         name: 'Backdraft',
@@ -1482,7 +1482,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.55,
         duration: 3,
-        desc: 'Kurt raises a wall of burning cinders — DEF +55% for 3 turns, his signature defensive stance'
+        desc: 'Azar raises a wall of burning cinders — DEF +55% for 3 turns, his signature defensive stance'
       },
       {
         name: 'Meltdown',
@@ -1490,7 +1490,7 @@ const PARTY_PRESETS = {
         power: 2.2,
         type: 'magic',
         target: 'single',
-        desc: 'Kurt channels all his heat into one burst — heavy damage, but his body takes the strain too'
+        desc: 'Azar channels all his heat into one burst — heavy damage, but his body takes the strain too'
       },
       {
         name: 'Ember Lance',
@@ -1511,8 +1511,8 @@ const PARTY_PRESETS = {
     ]
   },
   {
-    id: 'ava',
-    name: 'Ava',
+    id: 'yumi',
+    name: 'Yumi',
     subtitle: 'Shadow Tactician',
     maxHp: 360,
     maxMp: 110,
@@ -1531,7 +1531,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
+        desc: 'Yumi reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
       },
       {
         name: 'Vital Point',
@@ -1549,7 +1549,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.3,
-        desc: 'Ava blurs through every enemy in a single pass, dealing light damage to all targets'
+        desc: 'Yumi blurs through every enemy in a single pass, dealing light damage to all targets'
       },
       {
         name: 'Exploit Weakness',
@@ -1558,7 +1558,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.85,
-        desc: 'Strike the exact seam Ava has already mapped — almost completely bypasses armor'
+        desc: 'Strike the exact seam Yumi has already mapped — almost completely bypasses armor'
       },
       {
         name: 'Smoke Screen',
@@ -1569,7 +1569,7 @@ const PARTY_PRESETS = {
         effect: 'atb_slow',
         amount: 0.40,
         duration: 3,
-        desc: 'Ava deploys a smoke canister — the enemy loses all visibility, their ATB slowed for 3 turns'
+        desc: 'Yumi deploys a smoke canister — the enemy loses all visibility, their ATB slowed for 3 turns'
       },
       {
         name: 'Death Mark',
@@ -1578,7 +1578,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.9,
-        desc: 'The culmination of every observation Ava has made — a single, near-unblockable execution strike'
+        desc: 'The culmination of every observation Yumi has made — a single, near-unblockable execution strike'
       },
       {
         name: 'Nerve Cut',
@@ -1597,7 +1597,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava phases through the battlefield unseen, repositioning the whole team for a guaranteed critical follow-up'
+        desc: 'Yumi phases through the battlefield unseen, repositioning the whole team for a guaranteed critical follow-up'
       }
     ]
   }
@@ -1605,8 +1605,8 @@ const PARTY_PRESETS = {
 
   stage3: { party: [
   {
-    id: 'kaden',
-    name: 'Kaden',
+    id: 'shiki',
+    name: 'Shiki',
     subtitle: 'Vanguard Striker',
     maxHp: 820,
     maxMp: 175,
@@ -1634,7 +1634,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.5,
         duration: 3,
-        desc: 'Kaden plants himself at the front — whole party gains DEF +50% for 3 turns'
+        desc: 'Shiki plants himself at the front — whole party gains DEF +50% for 3 turns'
       },
       {
         name: 'Fault Line',
@@ -1654,7 +1654,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.35,
         duration: 3,
-        desc: 'Kaden shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
+        desc: 'Shiki shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
       },
       {
         name: 'Steel Surge',
@@ -1663,7 +1663,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.35,
-        desc: 'Kaden charges through the line with everything he has — moderate damage to all enemies, high MP cost, best saved for clustered fights'
+        desc: 'Shiki charges through the line with everything he has — moderate damage to all enemies, high MP cost, best saved for clustered fights'
       },
       {
         name: 'Iron Resolve',
@@ -1674,7 +1674,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.8,
         duration: 2,
-        desc: 'Kaden braces the team against the worst — DEF +80% for 2 turns, a brief but powerful shield'
+        desc: 'Shiki braces the team against the worst — DEF +80% for 2 turns, a brief but powerful shield'
       },
       {
         name: 'Crossfall',
@@ -1683,7 +1683,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.6,
-        desc: 'Kaden commits his whole frame to one crossing motion — his hardest single-target hit at this stage of the fight'
+        desc: 'Shiki commits his whole frame to one crossing motion — his hardest single-target hit at this stage of the fight'
       },
       {
         name: 'Vanguard Oath',
@@ -1694,13 +1694,13 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.6,
         duration: 2,
-        desc: 'Kaden swears on the front line — ATK +60% for 2 turns across the whole party, shorter window than Rally Cry but the multiplier is stronger'
+        desc: 'Shiki swears on the front line — ATK +60% for 2 turns across the whole party, shorter window than Rally Cry but the multiplier is stronger'
       }
     ]
   },
   {
-    id: 'kurt',
-    name: 'Kurt',
+    id: 'azar',
+    name: 'Azar',
     subtitle: 'Flame Bulwark',
     maxHp: 650,
     maxMp: 230,
@@ -1736,7 +1736,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.45,
         duration: 2,
-        desc: 'Kurt wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
+        desc: 'Azar wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
       },
       {
         name: 'Backdraft',
@@ -1755,7 +1755,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.55,
         duration: 3,
-        desc: 'Kurt raises a wall of burning cinders — DEF +55% for 3 turns, his go-to defensive stance'
+        desc: 'Azar raises a wall of burning cinders — DEF +55% for 3 turns, his go-to defensive stance'
       },
       {
         name: 'Meltdown',
@@ -1763,7 +1763,7 @@ const PARTY_PRESETS = {
         power: 2.2,
         type: 'magic',
         target: 'single',
-        desc: 'Kurt forces everything into a single burst — high damage, high cost, and it shows on him afterward'
+        desc: 'Azar forces everything into a single burst — high damage, high cost, and it shows on him afterward'
       },
       {
         name: 'Ember Lance',
@@ -1784,8 +1784,8 @@ const PARTY_PRESETS = {
     ]
   },
   {
-    id: 'ava',
-    name: 'Ava',
+    id: 'yumi',
+    name: 'Yumi',
     subtitle: 'Shadow Tactician',
     maxHp: 420,
     maxMp: 150,
@@ -1804,7 +1804,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
+        desc: 'Yumi reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
       },
       {
         name: 'Vital Point',
@@ -1822,7 +1822,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.3,
-        desc: 'Ava blurs through every enemy in a single pass, dealing light damage to all targets'
+        desc: 'Yumi blurs through every enemy in a single pass, dealing light damage to all targets'
       },
       {
         name: 'Exploit Weakness',
@@ -1831,7 +1831,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.85,
-        desc: 'Strike a structural gap Ava has already mapped — high piercing, most of the target\'s DEF means nothing'
+        desc: 'Strike a structural gap Yumi has already mapped — high piercing, most of the target\'s DEF means nothing'
       },
       {
         name: 'Smoke Screen',
@@ -1842,7 +1842,7 @@ const PARTY_PRESETS = {
         effect: 'atb_slow',
         amount: 0.40,
         duration: 3,
-        desc: 'Ava deploys a smoke canister — the enemy loses all visibility, their AP slowed for 3 turns'
+        desc: 'Yumi deploys a smoke canister — the enemy loses all visibility, their AP slowed for 3 turns'
       },
       {
         name: 'Death Mark',
@@ -1851,7 +1851,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.9,
-        desc: 'Ava commits everything she has read on the target — precise, near-unblockable, bypasses nearly all DEF'
+        desc: 'Yumi commits everything she has read on the target — precise, near-unblockable, bypasses nearly all DEF'
       },
       {
         name: 'Nerve Cut',
@@ -1870,7 +1870,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava repositions unseen — the whole team gets a guaranteed critical on their next hit'
+        desc: 'Yumi repositions unseen — the whole team gets a guaranteed critical on their next hit'
       }
     ]
   },
@@ -1969,8 +1969,8 @@ const PARTY_PRESETS = {
 
   stage4: { party: [
   {
-    id: 'kaden',
-    name: 'Kaden',
+    id: 'shiki',
+    name: 'Shiki',
     subtitle: 'Vanguard Striker',
     maxHp: 1100,
     maxMp: 230,
@@ -1998,7 +1998,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.5,
         duration: 3,
-        desc: 'Kaden plants himself at the front — whole party gains DEF +50% for 3 turns'
+        desc: 'Shiki plants himself at the front — whole party gains DEF +50% for 3 turns'
       },
       {
         name: 'Fault Line',
@@ -2018,7 +2018,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.35,
         duration: 3,
-        desc: 'Kaden shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
+        desc: 'Shiki shouts to push the party forward — everyone\'s ATK rises by 35% for 3 turns'
       },
       {
         name: 'Steel Surge',
@@ -2027,7 +2027,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.35,
-        desc: 'Kaden charges through the line with everything he has — moderate damage to all enemies, high MP cost, best saved for clustered fights'
+        desc: 'Shiki charges through the line with everything he has — moderate damage to all enemies, high MP cost, best saved for clustered fights'
       },
       {
         name: 'Iron Resolve',
@@ -2038,7 +2038,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.8,
         duration: 2,
-        desc: 'Kaden braces the team against the worst — DEF +80% for 2 turns, a brief but powerful shield'
+        desc: 'Shiki braces the team against the worst — DEF +80% for 2 turns, a brief but powerful shield'
       },
       {
         name: 'Crossfall',
@@ -2047,7 +2047,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.6,
-        desc: 'Kaden commits his whole frame to one crossing motion — his hardest single-target hit at this stage of the fight'
+        desc: 'Shiki commits his whole frame to one crossing motion — his hardest single-target hit at this stage of the fight'
       },
       {
         name: 'Vanguard Oath',
@@ -2058,7 +2058,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.6,
         duration: 2,
-        desc: 'Kaden swears on the front line — ATK +60% for 2 turns across the whole party, shorter window than Rally Cry but the multiplier is stronger'
+        desc: 'Shiki swears on the front line — ATK +60% for 2 turns across the whole party, shorter window than Rally Cry but the multiplier is stronger'
       },
       {
         name: 'Ether Bash',
@@ -2078,7 +2078,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.3,
         duration: 2,
-        desc: 'Kaden repositions, tightening the formation — a modest DEF boost that costs little and keeps the team from taking unnecessary punishment'
+        desc: 'Shiki repositions, tightening the formation — a modest DEF boost that costs little and keeps the team from taking unnecessary punishment'
       },
       {
         name: 'Pressure Point',
@@ -2103,8 +2103,8 @@ const PARTY_PRESETS = {
     ]
   },
   {
-    id: 'kurt',
-    name: 'Kurt',
+    id: 'azar',
+    name: 'Azar',
     subtitle: 'Flame Bulwark',
     maxHp: 820,
     maxMp: 270,
@@ -2140,7 +2140,7 @@ const PARTY_PRESETS = {
         effect: 'atk_up',
         amount: 0.45,
         duration: 2,
-        desc: 'Kurt wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
+        desc: 'Azar wraps the party in volatile heat — ATK +45% for 2 turns across the whole team'
       },
       {
         name: 'Backdraft',
@@ -2159,7 +2159,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.55,
         duration: 3,
-        desc: 'Kurt raises a wall of burning cinders — DEF +55% for 3 turns, his go-to defensive stance'
+        desc: 'Azar raises a wall of burning cinders — DEF +55% for 3 turns, his go-to defensive stance'
       },
       {
         name: 'Meltdown',
@@ -2167,7 +2167,7 @@ const PARTY_PRESETS = {
         power: 2.2,
         type: 'magic',
         target: 'single',
-        desc: 'Kurt forces everything into a single burst — high damage, high cost, and it shows on him afterward'
+        desc: 'Azar forces everything into a single burst — high damage, high cost, and it shows on him afterward'
       },
       {
         name: 'Ember Lance',
@@ -2191,7 +2191,7 @@ const PARTY_PRESETS = {
         power: 1.1,
         type: 'magic',
         target: 'all',
-        desc: 'Kurt floods the ground with sustained heat — not spectacular, but applies consistent pressure across the whole field'
+        desc: 'Azar floods the ground with sustained heat — not spectacular, but applies consistent pressure across the whole field'
       },
       {
         name: 'Heat Sink',
@@ -2202,7 +2202,7 @@ const PARTY_PRESETS = {
         effect: 'def_up',
         amount: 0.35,
         duration: 2,
-        desc: 'Kurt vents combustion outward as a radiant shell — a moderate defensive layer bought with minimal effort'
+        desc: 'Azar vents combustion outward as a radiant shell — a moderate defensive layer bought with minimal effort'
       },
       {
         name: 'Thermal Lance',
@@ -2223,8 +2223,8 @@ const PARTY_PRESETS = {
     ]
   },
   {
-    id: 'ava',
-    name: 'Ava',
+    id: 'yumi',
+    name: 'Yumi',
     subtitle: 'Shadow Tactician',
     maxHp: 560,
     maxMp: 190,
@@ -2243,7 +2243,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
+        desc: 'Yumi reads the enemy and signals the whole party — everyone\'s next hit lands as a critical'
       },
       {
         name: 'Vital Point',
@@ -2261,7 +2261,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'all',
         piercing: 0.3,
-        desc: 'Ava blurs through every enemy in a single pass, dealing light damage to all targets'
+        desc: 'Yumi blurs through every enemy in a single pass, dealing light damage to all targets'
       },
       {
         name: 'Exploit Weakness',
@@ -2270,7 +2270,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.85,
-        desc: 'Strike a structural gap Ava has already mapped — high piercing, most of the target\'s DEF means nothing'
+        desc: 'Strike a structural gap Yumi has already mapped — high piercing, most of the target\'s DEF means nothing'
       },
       {
         name: 'Smoke Screen',
@@ -2281,7 +2281,7 @@ const PARTY_PRESETS = {
         effect: 'atb_slow',
         amount: 0.40,
         duration: 3,
-        desc: 'Ava deploys a smoke canister — the enemy loses all visibility, their AP slowed for 3 turns'
+        desc: 'Yumi deploys a smoke canister — the enemy loses all visibility, their AP slowed for 3 turns'
       },
       {
         name: 'Death Mark',
@@ -2290,7 +2290,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.9,
-        desc: 'Ava commits everything she has read on the target — precise, near-unblockable, bypasses nearly all DEF'
+        desc: 'Yumi commits everything she has read on the target — precise, near-unblockable, bypasses nearly all DEF'
       },
       {
         name: 'Nerve Cut',
@@ -2309,7 +2309,7 @@ const PARTY_PRESETS = {
         target: 'all_party',
         effect: 'crit_next',
         duration: 1,
-        desc: 'Ava repositions unseen — the whole team gets a guaranteed critical on their next hit'
+        desc: 'Yumi repositions unseen — the whole team gets a guaranteed critical on their next hit'
       },
       {
         name: 'Quick Slash',
@@ -2318,7 +2318,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.25,
-        desc: 'A fast, uncomplicated cut — Ava\'s speed makes it land before most enemies can react, nothing more'
+        desc: 'A fast, uncomplicated cut — Yumi\'s speed makes it land before most enemies can react, nothing more'
       },
       {
         name: 'Disruption Strike',
@@ -2338,7 +2338,7 @@ const PARTY_PRESETS = {
         effect: 'atb_slow',
         amount: 0.20,
         duration: 2,
-        desc: 'Ava darts across the field in a blur — a lighter smoke screen, briefer and cheaper, but enough to buy the party a breath'
+        desc: 'Yumi darts across the field in a blur — a lighter smoke screen, briefer and cheaper, but enough to buy the party a breath'
       },
       {
         name: 'Feint Cut',
@@ -2347,7 +2347,7 @@ const PARTY_PRESETS = {
         type: 'physical',
         target: 'single',
         piercing: 0.5,
-        desc: 'Ava fakes low then drives high — the misdirection doesn\'t guarantee a kill but it punches through a decent chunk of armor'
+        desc: 'Yumi fakes low then drives high — the misdirection doesn\'t guarantee a kill but it punches through a decent chunk of armor'
       }
     ]
   },
@@ -2481,8 +2481,8 @@ const PARTY_PRESETS = {
 ], items: ITEMS_FULL }
 };
 
-// Solo loadouts — Kaden alone, same kit as stage4 with a bigger HP/MP pool (used by the Zenis duel)
-PARTY_PRESETS.kaden_solo = {
+// Solo loadouts — Shiki alone, same kit as stage4 with a bigger HP/MP pool (used by the Zenis duel)
+PARTY_PRESETS.shiki_solo = {
   party: [{ ...PARTY_PRESETS.stage4.party[0], maxHp: 2200, maxMp: 260 }],
   items: ITEMS_FULL
 };
@@ -2492,7 +2492,7 @@ const PARTY_CONFIG = _preset.party;
 const ITEMS_CONFIG = _preset.items;
 
 const OVERDRIVE_CONFIG = {
-  kaden: {
+  shiki: {
     name: 'REQUIEM',
     desc: 'A cascading sequence of strikes — each hit resonates deeper than the last, tearing open whatever stands in its way',
     skill: {
@@ -2518,9 +2518,9 @@ const OVERDRIVE_CONFIG = {
       isPurification: true
     }
   },
-  ava: {
+  yumi: {
     name: 'BLACK THREAD SEVERANCE',
-    desc: 'Every gap Ava has mapped, every weakness she has read — executed simultaneously in a single precise strike',
+    desc: 'Every gap Yumi has mapped, every weakness she has read — executed simultaneously in a single precise strike',
     skill: {
       name: 'Black Thread Severance',
       type: 'physical',
@@ -2530,9 +2530,9 @@ const OVERDRIVE_CONFIG = {
       flatDamage: 3500
     }
   },
-  kurt: {
+  azar: {
     name: 'BASTION GUARD',
-    desc: 'Kurt locks the field. Every blow the party takes for the rest of the fight is reduced — permanent, unconditional',
+    desc: 'Azar locks the field. Every blow the party takes for the rest of the fight is reduced — permanent, unconditional',
     skill: {
       name: 'Bastion Guard',
       type: 'buff',
@@ -4114,7 +4114,7 @@ const VFX = {
     setTimeout(() => f.remove(), 560);
   },
 
-  // ── KADEN / AVA — sword slash arc ──────────────────────────
+  // ── SHIKI / YUMI — sword slash arc ──────────────────────────
   _drawSlash(x, y, isCrit) {
     // Two overlapping curved arcs — a diagonal slash across the target card
     const W = isCrit ? 90 : 65;
@@ -4162,7 +4162,7 @@ const VFX = {
     });
   },
 
-  // ── KURT — flame tongue ──────────────────────────────────
+  // ── AZAR — flame tongue ──────────────────────────────────
   _drawFlame(x, y, isCrit) {
     const tongues = isCrit ? 5 : 3;
     const spread  = isCrit ? 0.52 : 0.35;
@@ -4277,7 +4277,7 @@ const VFX = {
     const { x, y } = this._getCardCenter(target);
     const id = actor ? actor.id : null;
 
-    if (id === 'kurt') {
+    if (id === 'azar') {
       // Flame
       this.shake(isCrit ? 0.7 : 0.4);
       this.hitFlash(target, 'magic');
@@ -4290,7 +4290,7 @@ const VFX = {
       this._drawSigil(x, y, isCrit);
       if (isCrit) this.screenFlash('rgba(80,40,140,0.08)', 240);
     } else {
-      // Kaden, Ava, or any unknown — sword slash
+      // Shiki, Yumi, or any unknown — sword slash
       this.shake(isCrit ? 0.85 : 0.38);
       this.hitFlash(target, 'dmg');
       this._drawSlash(x, y, isCrit);
@@ -4464,7 +4464,7 @@ function endBattle(won, fled = false) {
           </div>`;
 
         btn.textContent = '→ Keep Moving';
-        btn.onclick = () => { exitTo('PROCEEDING', () => { window.location.href = 'C3S5.html'; }); };
+        btn.onclick = () => { exitTo('PROCEEDING', () => { window.location.href = 'c3s5.html'; }); };
     } else {
       el('battle-screen').classList.add('hidden');
       el('result-screen').classList.remove('hidden');
@@ -5214,7 +5214,7 @@ function endBattle(won, fled = false) {
           </div>`;
 
         btn.textContent = '→ Keep Moving';
-        btn.onclick = () => { exitTo('PROCEEDING', () => { window.location.href = BATTLE.nextPage || 'C3S5.html'; }); };
+        btn.onclick = () => { exitTo('PROCEEDING', () => { window.location.href = BATTLE.nextPage || 'c3s5.html'; }); };
     } else {
       el('battle-screen').classList.add('hidden');
       el('result-screen').classList.remove('hidden');

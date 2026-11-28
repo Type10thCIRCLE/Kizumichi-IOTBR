@@ -1,3 +1,24 @@
+/* ── SAVE MIGRATION: old character ids -> new names ─────────────
+   Keeps saves made before the rename (kaden/noah/ava/kurt/sophia) working. */
+(function fcMigrateCharacterIds() {
+  const MAP = { kaden: 'shiki', noah: 'riku', ava: 'yumi', kurt: 'azar', sophia: 'akari' };
+  try {
+    const chars = JSON.parse(localStorage.getItem('fc_characters') || 'null');
+    if (Array.isArray(chars)) {
+      const out = [...new Set(chars.map(k => MAP[k] || k))];
+      localStorage.setItem('fc_characters', JSON.stringify(out));
+    }
+    const prog = JSON.parse(localStorage.getItem('fc_party_progression') || 'null');
+    if (prog && typeof prog === 'object') {
+      let changed = false;
+      for (const old in MAP) {
+        if (old in prog) { if (!(MAP[old] in prog)) prog[MAP[old]] = prog[old]; delete prog[old]; changed = true; }
+      }
+      if (changed) localStorage.setItem('fc_party_progression', JSON.stringify(prog));
+    }
+  } catch (e) {}
+})();
+
 /* ════════════════════════════════════════════════════════════════════
    KIZUMICHI — SHARED SCENE ENGINE
    ════════════════════════════════════════════════════════════════════
@@ -13,10 +34,10 @@
    1. Before loading this file, the page sets window.FC_CONFIG:
 
         window.FC_CONFIG = {
-          chapter:  "Part 1 - Chapter 1 - Scene 1 - Kaden", // shown in pause menu / save
-          file:     "C1.html",       // this page's own filename
-          rawFile:  "C1.html",       // (optional, defaults to `file`)
-          nextFile: "C1S2.html",     // where "advance past the last line" goes
+          chapter:  "Part 1 - Chapter 1 - Scene 1 - Shiki", // shown in pause menu / save
+          file:     "c1.html",       // this page's own filename
+          rawFile:  "c1.html",       // (optional, defaults to `file`)
+          nextFile: "c1s2.html",     // where "advance past the last line" goes
           endCard:  false,           // true = play the title-card outro instead of a plain cut (needs #end-card in the page)
           scenes:   [ ... ]          // the scene array — unchanged from before
         };
@@ -90,18 +111,18 @@ const NEXT_FILE = FC.nextFile;
    file, add it here (js/battle-engine.js also bounces any encounter
    page on its own as a safety net). */
 const FC_ENCOUNTER_NEXT = {
-  'prac_encount.html':        'C2S1.html',
-  'gatewarden_encount.html':  'C2S2.html',
-  'alley_encount.html':       'C2S2.5.html',
-  'ast_encount.html':         'C2S4.5.html',
-  'chainkeeper_encount.html': 'C3S2.html',
-  'agr_encount.html':         'C3S5.html',
-  'ironcustodian_encount.html': 'C4S2.html',
-  'als_encount.html':         'C4S6.html',
-  'zenis_encount.html':       'C4S7.html'
+  'prac_encount.html':        'c2s1.html',
+  'gatewarden_encount.html':  'c2s2.html',
+  'alley_encount.html':       'c2s2.5.html',
+  'ast_encount.html':         'c2s4.5.html',
+  'chainkeeper_encount.html': 'c3s2.html',
+  'agr_encount.html':         'c3s5.html',
+  'ironcustodian_encount.html': 'c4s2.html',
+  'als_encount.html':         'c4s6.html',
+  'zenis_encount.html':       'c4s7.html'
 };
 function fcResolveNext(file) {
-  file = String(file == null ? '' : file).replace(/(^|\/)((?:c\d+(?:s\d+(?:[._]\d+)?)?)|int\d)(\.html)/i, (m, a, b, c) => a + b.toUpperCase() + c);
+  file = String(file == null ? '' : file).replace(/(^|\/)((?:c\d+(?:s\d+(?:[._]\d+)?)?)|int\d)(\.html)/i, (m, a, b, c) => a + b.toLowerCase() + c);
   try {
     const s = JSON.parse(localStorage.getItem('fc_settings') || '{}');
     if (s.skipEncounters) {
@@ -1937,7 +1958,7 @@ document.addEventListener('keydown', (e) => {
    in this file — no HTML edits needed in any chapter page.
 
    How a scene marks someone as introduced: add an `introduces` array to
-   that scene object, e.g. `introduces: ['kaden']`. The keys are whatever
+   that scene object, e.g. `introduces: ['shiki']`. The keys are whatever
    you use in CHARACTER_DB below. The very first time the player reaches
    a scene naming a given key, three things happen: it's remembered in
    localStorage, a "Character Data Added" toast appears in the corner,
@@ -1948,20 +1969,20 @@ document.addEventListener('keydown', (e) => {
    edit names/roles/bios, any time. Portraits point at the same FC-CHAR/
    files already used for in-scene portraits, so no new art is needed. */
 const CHARACTER_DB = {
-  kaden:  { name: 'Kaden Acies',    role: 'Protagonist',
-            portrait: 'kaden.png',
+  shiki:  { name: 'Shiki Acies',    role: 'Protagonist',
+            portrait: 'shiki.png',
             bio: "An academy-trained practitioner, following the only lead his brother ever sent him: a letter, and a name." },
-  kurt:   { name: 'Kurt',           role: 'Fire practitioner',
-            portrait: 'kurt.png',
+  azar:   { name: 'Azar',           role: 'Fire practitioner',
+            portrait: 'azar.png',
             bio: "Generous almost to a fault. Has a way of making a room feel warmer than it actually is — literally, sometimes." },
-  sophia: { name: 'Sophia',         role: 'Healer',
-            portrait: 'sophia.png',
+  akari: { name: 'Akari',         role: 'Healer',
+            portrait: 'akari.png',
             bio: "Keeps the group's folder, its schedule, and — when it counts — its people, in one piece." },
-  ava:    { name: 'Ava',            role: 'Scout',
-            portrait: 'ava.png',
+  yumi:    { name: 'Yumi',            role: 'Scout',
+            portrait: 'yumi.png',
             bio: "Trained to be unnoticed rather than hidden. Says the fewest words of anyone, and means the most by them." },
-  noah:   { name: 'Noah',           role: 'Researcher',
-            portrait: 'noah.png',
+  riku:   { name: 'Riku',           role: 'Researcher',
+            portrait: 'riku.png',
             bio: "Rarely seen without his notebook. Found the anomaly that started all of this." },
   iris:   { name: 'Iris Anima',     role: 'Fugitive of the Anima bloodline',
             portrait: 'iris.png',
@@ -1971,8 +1992,8 @@ const CHARACTER_DB = {
             bio: "Fifteen, sharp, and freshly out of hiding. Tends to say what everyone else is already thinking." },
   velda:  { name: 'Professor Velda', role: 'Academy mentor',
             portrait: 'velda.png',
-            bio: "Kaden's mentor at the Academy, and one of the few people left who actually knew his father." },
-  naomi:  { name: 'Naomi Acies',    role: "Kaden's mother",
+            bio: "Shiki's mentor at the Academy, and one of the few people left who actually knew his father." },
+  naomi:  { name: 'Naomi Acies',    role: "Shiki's mother",
             portrait: 'naomi.png',
             bio: "Kept two hard truths from her son for years — his father's death, and his brother's fate — until she couldn't anymore." },
 };

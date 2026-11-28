@@ -4424,7 +4424,7 @@ function endBattle(won, fled = false) {
   if (won) {
     AUDIO.sfxVictory();
     setTimeout(() => {
-      const respite = new Audio('FC-OST/interlude, the breathing life.mp3');
+      const respite = new Audio('FC-OST/Interlude, the breathing life.mp3');
       respite.volume = fcLoadSettings().musicVol / 100 * 0.85;
       respite.play().catch(() => {});
     }, 900);
@@ -5174,7 +5174,7 @@ function endBattle(won, fled = false) {
   if (won) {
     AUDIO.sfxVictory();
     setTimeout(() => {
-      const respite = new Audio(BATTLE.victoryMusic || 'FC-OST/interlude, the breathing life.mp3');
+      const respite = new Audio(BATTLE.victoryMusic || 'FC-OST/Interlude, the breathing life.mp3');
       respite.volume = fcLoadSettings().musicVol / 100 * 0.85;
       respite.play().catch(() => {});
     }, 900);

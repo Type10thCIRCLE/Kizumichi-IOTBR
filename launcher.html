@@ -959,12 +959,21 @@ html { font-size: 16px; }
     if (isNextAct) {
       // Player finished an interlude — continue forward into the next chapter.
       // The save already has file: pointing to the correct next scene.
+      // Encounter choice decides the entry point: if the player kept
+      // encounters ON, Act II opens with the practice battle
+      // (prac_encount.html, which leads into c2s1.html); if they chose to
+      // skip encounters, go straight to c2s1.html.
+      let target = 'c2s1.html';
       try {
         const save = JSON.parse(localStorage.getItem('fc_save') || '{}');
-        launchTo(save.file || 'c2s1.html');
-      } catch(e) {
-        launchTo('c2s1.html');
+        target = save.file || 'c2s1.html';
+      } catch(e) {}
+      let skipEnc = false;
+      try { skipEnc = !!JSON.parse(localStorage.getItem('fc_settings') || '{}').skipEncounters; } catch(e) {}
+      if (fcNormFile(target) === 'c2s1.html') {
+        target = skipEnc ? 'c2s1.html' : 'prac_encount.html';
       }
+      launchTo(target);
     } else {
       // Genuine new game: clear save and start from the beginning.
       try { localStorage.removeItem('fc_save'); } catch(e) {}

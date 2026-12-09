@@ -42,6 +42,7 @@
 (function () {
   'use strict';
   if (window.__FC_GAMEPAD_INIT__) return; // guard against double-include
+  if (window.FC_IS_MOBILE) return;          // phones/tablets: touch UI only (see js/mobile.js)
   window.__FC_GAMEPAD_INIT__ = true;
 
   /* ── things a controller should be able to reach ──────────────── */

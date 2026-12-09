@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>傷道 | Inheritance of the Broken Road</title>
 
   <style>
@@ -408,7 +408,7 @@ html { font-size: 16px; }
   color: var(--off-white);
   transition: color 0.15s, border-color 0.15s;
 }
-.enc-btn:hover, .enc-btn:focus-visible, .enc-btn.gp-focus { border-color: var(--gold-light); color: var(--gold-light); outline: none; }
+.enc-btn:hover, .enc-btn:focus-visible { border-color: var(--gold-light); color: var(--gold-light); outline: none; }
 #encPlay { border-color: var(--gold); }
 
 #loadInfo {
@@ -422,185 +422,129 @@ html { font-size: 16px; }
   height: 14px;
 }
 
-/* ─── controller test trigger + overlay ─────────────── */
-#gpTestBtn {
-  position: fixed;
-  left: 16px; bottom: 16px;
-  z-index: 40;
-  display: flex; align-items: center; gap: 7px;
-  background: rgba(17,9,9,0.55);
-  border: 1px solid rgba(226,80,95,0.3);
-  color: var(--off-white);
-  font-family: var(--font-title);
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 9px 14px;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
-}
-#gpTestBtn:hover { border-color: var(--gold); color: var(--gold-light); background: rgba(226,80,95,0.1); }
-#gpTestBtn svg { width: 15px; height: 15px; flex: none; opacity: 0.85; }
-@media (max-width: 480px) {
-  #gpTestBtn { left: 10px; bottom: 10px; font-size: 0.56rem; padding: 8px 11px; }
+/* ═══════════════════════════════════════════════════════════
+   MOBILE / TOUCH LAYOUT — phones & tablets only (iOS + Android).
+   Everything here is gated on a touch-primary device
+   (no hover, coarse pointer), so desktop browsers — even narrow
+   windows — keep the original layout untouched.
+   ═══════════════════════════════════════════════════════════ */
+@media (hover: none) and (pointer: coarse) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { overscroll-behavior: none; }
+  * { -webkit-tap-highlight-color: transparent; }
+  button, .nav-btn, .enc-btn, .confirm-btn, #introSkip { touch-action: manipulation; -webkit-touch-callout: none; }
+
+  /* Real visible height on mobile browsers (100vh includes the URL bar on
+     iOS Safari / Chrome Android and pushed the nav under the toolbar). */
+  #ui {
+    width: 100%;
+    height: 100vh; height: 100dvh;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Background: 200%-wide sizing is shorter than a tall portrait screen,
+     so the image tiled/mirrored vertically. Cover the screen instead. */
+  .bg-slide { background-size: cover; background-repeat: no-repeat; }
+
+  /* No sticky :hover after a tap — use a real pressed state. */
+  .nav-btn:hover:not(:disabled) { color: var(--off-white); background: none; }
+  .nav-btn:hover:not(:disabled)::after { width: 0; }
+  .nav-btn:active:not(:disabled) { color: var(--gold-light); background: rgba(226,80,95,0.16); }
+  .confirm-btn:active, .enc-btn:active { background: rgba(226,80,95,0.16); color: var(--gold-light); }
+  #introOverlay:hover #introSkip { color: rgba(255,255,255,0.55); border-color: rgba(255,255,255,0.3); }
+
+  /* Intro skip: big enough to hit, clear of the notch / home bar */
+  #introSkip {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    min-height: 44px; min-width: 88px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; padding: 10px 20px;
+    background: rgba(0,0,0,0.35);
+  }
+
+  /* Confirm + encounter dialogs: thumb-sized buttons, kept off the home bar */
+  #confirmBox {
+    bottom: max(14vh, calc(env(safe-area-inset-bottom) + 24px));
+    width: min(92vw, 420px);
+  }
+  #confirmBox .confirm-btns { gap: 10px; }
+  .confirm-btn { flex: 1 1 0; min-height: 48px; padding: 10px 12px; font-size: 0.7rem; }
+  #encPrompt { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  #encPromptBox { padding: 22px 20px; max-height: 100%; overflow-y: auto; }
+  .enc-btn { min-height: 50px; flex: 1 1 100%; font-size: 0.72rem; }
+  #loadInfo { height: auto; min-height: 14px; padding: 0 16px; font-size: 0.78rem; }
 }
 
-#gpTestOverlay {
-  position: fixed; inset: 0; z-index: 9800;
-  background: rgba(8,4,4,0.82);
-  backdrop-filter: blur(3px);
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.25s ease;
-  padding: 20px;
-}
-#gpTestOverlay.open { opacity: 1; pointer-events: auto; }
-
-#gpTestPanel {
-  width: min(560px, 100%);
-  max-height: 88vh;
-  overflow-y: auto;
-  background: rgba(17,9,9,0.92);
-  border: 1px solid rgba(226,80,95,0.35);
-  padding: 22px 24px 26px;
-  transform: translateY(10px);
-  transition: transform 0.25s ease;
-}
-#gpTestOverlay.open #gpTestPanel { transform: translateY(0); }
-
-#gpTestHeader {
-  display: flex; align-items: center; justify-content: space-between;
-  font-family: var(--font-title);
-  font-size: 0.78rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  border-bottom: 1px solid rgba(226,80,95,0.25);
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-}
-#gpTestClose {
-  background: none; border: none; color: var(--off-white);
-  font-size: 1rem; cursor: pointer; line-height: 1; padding: 4px;
-  opacity: 0.65; transition: opacity 0.15s, color 0.15s;
-}
-#gpTestClose:hover { opacity: 1; color: var(--gold-light); }
-
-#gpTestStatus {
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  color: var(--text-dim, rgba(247,238,238,0.55));
-  text-align: center;
-  padding: 30px 10px;
-  line-height: 1.6;
-}
-#gpTestStatus::before {
-  content: '';
-  display: block;
-  width: 34px; height: 34px;
-  margin: 0 auto 14px;
-  border: 2px solid rgba(226,80,95,0.35);
-  border-top-color: var(--gold);
-  border-radius: 50%;
-  animation: gpSpin 1s linear infinite;
-}
-@keyframes gpSpin { to { transform: rotate(360deg); } }
-
-#gpTestName {
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  color: rgba(247,238,238,0.5);
-  letter-spacing: 0.04em;
-  text-align: center;
-  margin-bottom: 18px;
-  word-break: break-word;
+/* ── Phones, portrait: Start is a big primary button; Load / Delete / Exit sit
+      in a row beneath it, each a proper card-sized tap target. ── */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 700px) {
+  #logo-area { padding-top: calc(env(safe-area-inset-top) + 4vh); }
+  #nav-bar { padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+  #nav-rule { display: none; }
+  #nav-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .nav-sep { display: none; }
+  .nav-btn {
+    min-width: 0; min-height: 64px;
+    padding: 12px 6px;
+    font-size: 0.72rem; letter-spacing: 0.18em;
+    border: 1px solid rgba(226,80,95,0.28);
+    background: rgba(17,9,9,0.5);
+    border-radius: 2px;
+  }
+  .nav-btn::after { display: none; }
+  #startBtn {
+    grid-column: 1 / -1;
+    min-height: 72px;
+    font-size: 0.85rem;
+    border-color: var(--gold);
+    background: rgba(226,80,95,0.14);
+  }
+  .nav-icon { font-size: 1.2rem; opacity: 0.85; }
+  .nav-btn:disabled { opacity: 0.35; }
 }
 
-#gpStickRow {
-  display: flex; justify-content: center; gap: 34px;
-  margin-bottom: 20px;
-}
-.gpStickBox { text-align: center; }
-.gpStickLabel {
-  font-family: var(--font-title);
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(247,238,238,0.5);
-  margin-bottom: 8px;
-}
-.gpStickPad {
-  position: relative;
-  width: 80px; height: 80px;
-  border: 1px solid rgba(226,80,95,0.3);
-  border-radius: 50%;
-  background: rgba(226,80,95,0.05);
-}
-.gpStickDot {
-  position: absolute;
-  width: 14px; height: 14px;
-  left: 40px; top: 40px;
-  transform: translate(-50%, -50%);
-  background: var(--gold);
-  border-radius: 50%;
-  box-shadow: 0 0 8px rgba(226,80,95,0.7);
-  transition: left 0.03s linear, top 0.03s linear;
+/* ── Phones, landscape (short screens): one compact row, icon beside label,
+      logo shrunk so nothing is pushed off the bottom. ── */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  #logo-area { padding-top: max(2vh, env(safe-area-inset-top)); }
+  #logo-img { --logo-w: min(300px, 40vw, 46vh); }
+  #logo-rule, #version-badge { display: none; }
+  #nav-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #nav-buttons { gap: 8px; padding: 0 max(16px, env(safe-area-inset-left)); flex-wrap: nowrap; }
+  .nav-sep { display: none; }
+  .nav-btn {
+    flex: 1 1 0; flex-direction: row; gap: 8px;
+    min-width: 0; min-height: 48px; padding: 8px 10px;
+    font-size: 0.72rem;
+    border: 1px solid rgba(226,80,95,0.28);
+    background: rgba(17,9,9,0.5);
+  }
+  .nav-btn::after { display: none; }
+  #startBtn { flex: 1.4 1 0; border-color: var(--gold); background: rgba(226,80,95,0.14); }
+  .nav-icon { font-size: 1rem; }
+  #confirmBox { bottom: 18px; }
+  #encPromptBox { padding: 14px 18px; }
+  #encPromptText { font-size: 0.82rem; }
+  #encPromptHint { display: none; }
+  #encPromptBtns { margin-top: 10px; }
+  .enc-btn { flex: 1 1 0; min-height: 44px; }
 }
 
-#gpTriggerRow {
-  display: flex; gap: 16px;
-  margin-bottom: 20px;
-}
-.gpTrigger { flex: 1; display: flex; align-items: center; gap: 10px; }
-.gpTriggerLabel {
-  font-family: var(--font-title);
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
-  color: rgba(247,238,238,0.5);
-  width: 24px; flex: none;
-}
-.gpTriggerBar {
-  flex: 1; height: 8px;
-  background: rgba(226,80,95,0.08);
-  border: 1px solid rgba(226,80,95,0.25);
-}
-.gpTriggerFill {
-  height: 100%; width: 0%;
-  background: var(--gold);
-  transition: width 0.03s linear;
-}
-
-#gpButtonGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
-  gap: 7px;
-  margin-bottom: 16px;
-}
-.gpBtnCell {
-  font-family: var(--font-title);
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  text-align: center;
-  padding: 9px 4px;
-  border: 1px solid rgba(226,80,95,0.25);
-  color: rgba(247,238,238,0.6);
-  background: rgba(226,80,95,0.04);
-  transition: color 0.08s, border-color 0.08s, background 0.08s;
-}
-.gpBtnCell.active {
-  color: #110909;
-  background: var(--gold);
-  border-color: var(--gold);
-}
-
-#gpLastPress {
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 0.72rem;
-  color: rgba(226,80,95,0.6);
-  text-align: center;
+/* ── Tablets (iPad / Android tablets): keep the row, just bigger targets. ── */
+@media (hover: none) and (pointer: coarse) and (min-width: 701px) and (min-height: 521px) {
+  .nav-btn { min-height: 84px; font-size: 0.9rem; }
+  #nav-bar { padding-bottom: calc(env(safe-area-inset-bottom) + 4vh); }
+  .confirm-btn, .enc-btn { min-height: 52px; }
 }
   </style>
+<script src="js/mobile.js"></script>
 </head>
 <body>
 
@@ -691,64 +635,13 @@ html { font-size: 16px; }
 <div id="flashOverlay"></div>
 <div id="fadeOverlay"></div>
 
-<!-- Controller test trigger -->
-<button id="gpTestBtn" type="button">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="2" y="7" width="20" height="11" rx="5.5"></rect>
-    <path d="M7 10v4M5 12h4"></path>
-    <circle cx="16" cy="10.5" r="1"></circle>
-    <circle cx="18.5" cy="13" r="1"></circle>
-  </svg>
-  Test Controller
-</button>
-
-<!-- Controller test overlay -->
-<div id="gpTestOverlay">
-  <div id="gpTestPanel">
-    <div id="gpTestHeader">
-      <span>Controller Test</span>
-      <button id="gpTestClose" type="button" aria-label="Close">✕</button>
-    </div>
-
-    <div id="gpTestStatus">No controller detected. Connect one and press any button.</div>
-
-    <div id="gpTestBody" style="display:none;">
-      <div id="gpTestName"></div>
-
-      <div id="gpStickRow">
-        <div class="gpStickBox">
-          <div class="gpStickLabel">Left Stick</div>
-          <div class="gpStickPad"><div class="gpStickDot" id="gpStickL"></div></div>
-        </div>
-        <div class="gpStickBox">
-          <div class="gpStickLabel">Right Stick</div>
-          <div class="gpStickPad"><div class="gpStickDot" id="gpStickR"></div></div>
-        </div>
-      </div>
-
-      <div id="gpTriggerRow">
-        <div class="gpTrigger">
-          <div class="gpTriggerLabel">LT</div>
-          <div class="gpTriggerBar"><div class="gpTriggerFill" id="gpLT"></div></div>
-        </div>
-        <div class="gpTrigger">
-          <div class="gpTriggerLabel">RT</div>
-          <div class="gpTriggerBar"><div class="gpTriggerFill" id="gpRT"></div></div>
-        </div>
-      </div>
-
-      <div id="gpButtonGrid"></div>
-
-      <div id="gpLastPress">Press any button to see it identified here.</div>
-    </div>
-  </div>
-</div>
-
-<script src="js/gamepad.js"></script>
 <script>
   /* ── Fullscreen restore ─────────────────────────────── */
   if (sessionStorage.getItem('fc_fullscreen') === '1') {
-    document.documentElement.requestFullscreen().catch(() => {});
+    try {
+      const r = document.documentElement.requestFullscreen;
+      if (r) { const p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) {}
   }
 
   /* ── Background slideshow ───────────────────────────── */
@@ -868,7 +761,17 @@ html { font-size: 16px; }
 
   function startMenuAudio() {
     menuAudio.play().catch(() => {
-      document.addEventListener('click', () => menuAudio.play(), { once: true });
+      // Autoplay is blocked (always on phones). Retry on the first real gesture.
+      // Capture phase so the intro's Skip button (stopPropagation) can't swallow it,
+      // and keep listening until play() actually succeeds (iOS only counts
+      // touchend/click as a gesture, not pointerdown).
+      const evts = ['pointerdown', 'touchend', 'click', 'keydown'];
+      const unlock = () => {
+        menuAudio.play().then(() => {
+          evts.forEach(t => document.removeEventListener(t, unlock, true));
+        }).catch(() => {});
+      };
+      evts.forEach(t => document.addEventListener(t, unlock, true));
     });
   }
 
@@ -1001,145 +904,6 @@ html { font-size: 16px; }
     }, 800);
   });
 
-  /* ── CONTROLLER TEST ────────────────────────────────────
-     A live diagnostic panel: shows every button lighting up as it's
-     pressed, both sticks moving in real time, and both triggers as
-     fill bars. Lets a player confirm their controller is actually
-     being seen by the browser, and which physical button is which
-     index, before relying on it in a battle or scene. Runs its own
-     rAF loop only while the panel is open. */
-  (function () {
-    const trigger   = document.getElementById('gpTestBtn');
-    const overlay   = document.getElementById('gpTestOverlay');
-    const closeBtn  = document.getElementById('gpTestClose');
-    const statusEl  = document.getElementById('gpTestStatus');
-    const bodyEl    = document.getElementById('gpTestBody');
-    const nameEl    = document.getElementById('gpTestName');
-    const gridEl    = document.getElementById('gpButtonGrid');
-    const lastEl    = document.getElementById('gpLastPress');
-    const stickL    = document.getElementById('gpStickL');
-    const stickR    = document.getElementById('gpStickR');
-    const ltFill    = document.getElementById('gpLT');
-    const rtFill    = document.getElementById('gpRT');
-    const uiRoot    = document.getElementById('ui');
-
-    // Standard Gamepad API button order (w3.org/TR/gamepad) — covers
-    // Xbox, PlayStation, and most other controllers Chrome/Edge/Firefox
-    // remap into this same layout.
-    const BTN_LABELS = [
-      'A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT',
-      'Back', 'Start', 'L Stick', 'R Stick',
-      'D-Up', 'D-Down', 'D-Left', 'D-Right', 'Home'
-    ];
-
-    let cells = [];
-    let builtCount = -1;
-    let prevPressed = [];
-    let rafId = null;
-    let gamepadBlocked = false;
-
-    function safeGetGamepads() {
-      if (gamepadBlocked || !navigator.getGamepads) return [];
-      try {
-        return navigator.getGamepads() || [];
-      } catch (err) {
-        gamepadBlocked = true;
-        statusEl.textContent = 'Controller access is blocked here (often happens in an embedded preview — try opening this file directly in a browser tab instead).';
-        bodyEl.style.display = 'none';
-        statusEl.style.display = 'block';
-        return [];
-      }
-    }
-
-    function buildGrid(count) {
-      gridEl.innerHTML = '';
-      cells = [];
-      for (let i = 0; i < count; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'gpBtnCell';
-        cell.textContent = BTN_LABELS[i] || ('B' + i);
-        gridEl.appendChild(cell);
-        cells.push(cell);
-      }
-      builtCount = count;
-    }
-
-    function placeDot(el, x, y) {
-      // .gpStickPad is 80x80 with the dot centered at (40,40); ±32px
-      // of travel keeps the dot inside the ring at full deflection.
-      el.style.left = (40 + x * 32) + 'px';
-      el.style.top  = (40 + y * 32) + 'px';
-    }
-
-    function loop() {
-      if (gamepadBlocked) { rafId = null; return; }
-      rafId = requestAnimationFrame(loop);
-      const pads = safeGetGamepads();
-      const gp = pads && (pads[0] || pads[1] || pads[2] || pads[3]);
-
-      if (!gp) {
-        if (!gamepadBlocked) {
-          statusEl.textContent = 'No controller detected. Connect one and press any button.';
-          statusEl.style.display = 'block';
-          bodyEl.style.display = 'none';
-        }
-        prevPressed = [];
-        builtCount = -1;
-        return;
-      }
-
-      statusEl.style.display = 'none';
-      bodyEl.style.display = 'block';
-      nameEl.textContent = gp.id;
-
-      if (builtCount !== gp.buttons.length) buildGrid(gp.buttons.length);
-
-      gp.buttons.forEach((b, i) => {
-        const pressed = b.pressed || b.value > 0.5;
-        if (cells[i]) cells[i].classList.toggle('active', pressed);
-        if (pressed && !prevPressed[i]) {
-          lastEl.textContent = 'Last pressed: ' + (BTN_LABELS[i] || ('Button ' + i));
-        }
-      });
-      prevPressed = gp.buttons.map((b) => b.pressed || b.value > 0.5);
-
-      placeDot(stickL, gp.axes[0] || 0, gp.axes[1] || 0);
-      placeDot(stickR, gp.axes[2] || 0, gp.axes[3] || 0);
-
-      // Analog trigger value if the controller reports one (buttons 6/7);
-      // falls back to a hard on/off if it only reports pressed.
-      const lt = gp.buttons[6] ? gp.buttons[6].value : 0;
-      const rt = gp.buttons[7] ? gp.buttons[7].value : 0;
-      ltFill.style.width = Math.round(lt * 100) + '%';
-      rtFill.style.width = Math.round(rt * 100) + '%';
-    }
-
-    function openTest() {
-      overlay.classList.add('open');
-      // Hide the panel's own contents from gamepad.js's spatial nav so
-      // a D-pad press here doesn't jump focus onto buttons underneath.
-      if (uiRoot) uiRoot.style.pointerEvents = 'none';
-      gamepadBlocked = false; // re-check in case a previous page load had it blocked
-      statusEl.textContent = 'No controller detected. Connect one and press any button.';
-      statusEl.style.display = 'block';
-      bodyEl.style.display = 'none';
-      lastEl.textContent = 'Press any button to see it identified here.';
-      if (!rafId) rafId = requestAnimationFrame(loop);
-    }
-
-    function closeTest() {
-      overlay.classList.remove('open');
-      if (uiRoot) uiRoot.style.pointerEvents = '';
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    }
-
-    trigger.addEventListener('click', openTest);
-    closeBtn.addEventListener('click', closeTest);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeTest(); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && overlay.classList.contains('open')) closeTest();
-    });
-  })();
 </script>
 </body>
 </html>

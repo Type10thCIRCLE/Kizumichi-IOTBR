@@ -1,0 +1,115 @@
+/* ════════════════════════════════════════════════════════════════════
+   KIZUMICHI — MOBILE UI (phones & tablets only)
+   Loaded by js/mobile.js, which only runs on iPhone / iPad / Android and
+   puts class="fc-mobile" on <html>. Every rule below is scoped to that
+   class, so desktop is never affected.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. Touch basics (all pages) ─────────────────────────────────── */
+html.fc-mobile { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.fc-mobile, html.fc-mobile body { overscroll-behavior: none; }
+html.fc-mobile body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+/* no double-tap-to-zoom delay / accidental zoom on the game controls */
+html.fc-mobile button,
+html.fc-mobile a,
+html.fc-mobile input,
+html.fc-mobile select,
+html.fc-mobile [role="button"],
+html.fc-mobile .action-btn,
+html.fc-mobile .enemy-card,
+html.fc-mobile .party-panel,
+html.fc-mobile .chapter-list-item,
+html.fc-mobile .scene-item,
+html.fc-mobile #game-screen,
+html.fc-mobile #battle-screen { touch-action: manipulation; }
+/* iOS zooms the page when a focused input is < 16px */
+html.fc-mobile input[type="text"],
+html.fc-mobile input[type="search"],
+html.fc-mobile input[type="number"],
+html.fc-mobile select,
+html.fc-mobile textarea { font-size: 16px; }
+
+/* ── 1. Story pages: pause button ────────────────────────────────── */
+html.fc-mobile #mobile-menu-btn {
+  top: 0; right: 0;
+  width: calc(52px + env(safe-area-inset-right, 0px));
+  height: calc(52px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 0;
+  box-sizing: border-box;
+  font-size: 1.05rem;
+  color: rgba(255, 176, 182, 0.78);
+  background: rgba(17, 9, 9, 0.62);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+html.fc-mobile #mobile-menu-btn:active { background: rgba(226, 80, 95, 0.35); color: #fff; }
+
+/* ── 2. Pause menu: big, thumb-reachable rows instead of a cramped strip ── */
+html.fc-mobile #pause-nav {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  background: linear-gradient(to top, rgba(10, 5, 6, 0.92) 0%, rgba(10, 5, 6, 0.78) 70%, rgba(10, 5, 6, 0) 100%);
+}
+html.fc-mobile #pause-nav-buttons { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+html.fc-mobile .pause-nav-sep { display: none; }
+html.fc-mobile .pause-btn {
+  flex-direction: row; justify-content: flex-start; align-items: center;
+  gap: 16px; width: 100%; min-width: 0; min-height: 56px;
+  padding: 0 calc(24px + env(safe-area-inset-left, 0px)) 0 calc(24px + env(safe-area-inset-left, 0px));
+  font-size: 0.8rem; letter-spacing: 0.16em;
+  color: rgba(247, 238, 238, 0.88);
+  border-bottom: 1px solid rgba(226, 80, 95, 0.14);
+  white-space: nowrap;
+}
+html.fc-mobile .pause-btn::after { display: none; }
+html.fc-mobile .pause-btn:active { background: rgba(226, 80, 95, 0.18); }
+html.fc-mobile .pause-btn-icon { font-size: 1.1rem; width: 1.5rem; text-align: center; opacity: 0.9; }
+html.fc-mobile .pause-btn-chapters .pause-btn-icon { display: inline-block; }
+html.fc-mobile .pause-chapters-sub { display: none; }
+/* short landscape screens: 3 columns so everything still fits */
+@media (orientation: landscape) and (max-height: 520px) {
+  html.fc-mobile #pause-nav { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); }
+  html.fc-mobile #pause-nav-buttons { display: grid; grid-template-columns: repeat(3, 1fr); }
+  html.fc-mobile .pause-btn { min-height: 48px; padding: 0 14px; justify-content: center; font-size: 0.7rem; letter-spacing: 0.12em; border-right: 1px solid rgba(226, 80, 95, 0.12); }
+}
+
+/* ── 3. Settings / pause sub-panels ──────────────────────────────── */
+html.fc-mobile #settings-box {
+  max-height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+html.fc-mobile .s-slider { width: min(46vw, 220px); min-height: 32px; }
+html.fc-mobile .s-slider::-webkit-slider-thumb { width: 24px; height: 24px; }
+html.fc-mobile .s-slider::-moz-range-thumb { width: 24px; height: 24px; }
+html.fc-mobile #settings-box button,
+html.fc-mobile #settings-box .s-toggle,
+html.fc-mobile #settings-box label { min-height: 44px; }
+
+/* ── 4. Battle ───────────────────────────────────────────────────── */
+html.fc-mobile #battle-screen {
+  height: calc(100dvh - 52px - env(safe-area-inset-bottom, 0px));
+}
+html.fc-mobile #action-panel { padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box; }
+html.fc-mobile .action-btn { min-height: 44px; }
+html.fc-mobile .back-btn,
+html.fc-mobile .result-btn { min-height: 48px; }
+html.fc-mobile #skill-list, html.fc-mobile #item-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+html.fc-mobile .result-btn { margin-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Landscape phones: the sidebar (diamond + 3 party cards) was taller than the
+   screen, so everyone but the first party member sat under the action bar.
+   Compact it so the whole party is visible at once. */
+@media (orientation: landscape) and (max-height: 520px) {
+  html.fc-mobile #party-hud { gap: 2px !important; padding: 4px 8px !important;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  html.fc-mobile #party-diamond-formation { --diamond-s: min(30px, 7.6vh) !important; }
+  html.fc-mobile #party-stat-strip { gap: 3px !important; margin-top: 2px !important; }
+  html.fc-mobile .stat-chip { padding: 3px 8px !important; }
+  html.fc-mobile .stat-chip .chip-name { font-size: 0.72rem !important; line-height: 1.1 !important; margin: 0 !important; }
+  html.fc-mobile .stat-chip .stat-row { margin-bottom: 1px !important; }
+  html.fc-mobile .stat-chip .stat-label { font-size: 0.58rem !important; }
+  html.fc-mobile .stat-chip .stat-value { font-size: 0.66rem !important; }
+}
+/* Portrait phones: party strip can scroll if a 4th member joins */
+html.fc-mobile #party-hud { overscroll-behavior: contain; }

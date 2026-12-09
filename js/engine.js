@@ -87,6 +87,7 @@
    gamepad.js isn't reachable, and safe if a page happens to load
    it twice (gamepad.js guards itself against double-init). */
 (function () {
+  if (window.FC_IS_MOBILE) return; // no controller script on phones/tablets (see js/mobile.js)
   if (document.querySelector('script[src="gamepad.js"]')) return;
   const s = document.createElement('script');
   s.src = 'gamepad.js';
@@ -1895,6 +1896,7 @@ document.getElementById('mobile-menu-btn').addEventListener('click', openPause);
 (function () {
   const btn = document.getElementById('mobile-menu-btn');
   if (!btn) return;
+  if (window.FC_IS_MOBILE) return; // touch devices always keep the pause button (see js/mobile.js)
 
   function setControllerPresent(present) {
     btn.style.display = present ? 'none' : '';

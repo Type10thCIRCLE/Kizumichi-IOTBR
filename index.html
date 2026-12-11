@@ -159,6 +159,7 @@
     <script>
         // Mobile: force landscape. 1) try a real orientation lock; 2) if the device is
         // still in portrait, rotate the game frame to landscape ourselves.
+        let designHeight = 0;   // >0: lay the page out at this virtual height and scale it to fit
         function fitStage() {
             if (!window.FC_IS_MOBILE) return;
             const frame = document.getElementById('gameFrame');
@@ -167,14 +168,29 @@
             const H = Math.round(vv ? vv.height : window.innerHeight);
             const portrait = H > W;
             document.body.classList.toggle('portrait', portrait);
-            if (portrait) {
-                frame.style.width  = H + 'px';
-                frame.style.height = W + 'px';
-                frame.style.left   = W + 'px';
+            // size of the screen as the player sees it once forced to landscape
+            const Wl = portrait ? H : W, Hl = portrait ? W : H;
+            let vw = Wl, vh = Hl, k = 1;
+            if (designHeight) { k = Hl / designHeight; vh = designHeight; vw = Math.round(Wl / k); }
+            if (portrait || k !== 1) {
+                frame.style.width  = vw + 'px';
+                frame.style.height = vh + 'px';
+                frame.style.left   = (portrait ? W : 0) + 'px';
+                frame.style.top    = '0px';
+                frame.style.right = frame.style.bottom = 'auto';
+                frame.style.transformOrigin = '0 0';
+                frame.style.transform = (portrait ? 'rotate(90deg) ' : '') + (k !== 1 ? 'scale(' + k + ')' : '');
             } else {
-                frame.style.width = frame.style.height = frame.style.left = '';
+                ['width','height','left','top','right','bottom','transformOrigin','transform'].forEach(p => frame.style[p] = '');
             }
         }
+        // Pages tell the host how they want to be laid out (see js/mobile.js).
+        window.addEventListener('message', e => {
+            const f = document.getElementById('gameFrame');
+            if (e.source !== f.contentWindow || !e.data || e.data.fc !== 'layout') return;
+            designHeight = +e.data.designHeight || 0;
+            fitStage();
+        });
         function lockLandscape() {
             if (!window.FC_IS_MOBILE) return;
             try { screen.orientation.lock('landscape').then(fitStage, () => {}); } catch (e) {}
@@ -208,6 +224,7 @@
                 }
             });
             frame.addEventListener('load', () => {
+                try { if (!frame.contentWindow.FC_IS_MOBILE && designHeight) { designHeight = 0; fitStage(); } } catch (e) {}
                 try {
                     const w = frame.contentWindow;
                     if (w.FC_CONFIG && typeof w.FC_start !== 'function') recover(w.location.pathname);

@@ -65,6 +65,23 @@
     var pad = Math.max(0, Math.floor((w - h * 16 / 9) / 2));
     root.style.setProperty('--fc-ui-pad', pad + 'px');
   }
+  // ── Battle pages: same layout as desktop ────────────────────────────
+  // The phone layout in battle.css is a different, cramped design. To keep the
+  // battle looking the same on every device, the host (index.html) lays a battle page
+  // out at a desktop-sized viewport that is FC_BATTLE_DESIGN_HEIGHT CSS px tall (and as
+  // wide as the screen's shape needs) and scales it down to fit the screen. Because it
+  // is a real, larger viewport, all desktop media queries and vw/vh units apply as on
+  // a PC. Lower the number = bigger UI/text on the phone (but more cramped layout);
+  // raise it = closer to a big PC window, smaller text.
+  var FC_BATTLE_DESIGN_HEIGHT = 720;
+  var hosted = false;
+  try { hosted = window.parent !== window; } catch (e) {}
+  var isBattle = /(_encount|battletest[^/]*)\.html$/i.test(location.pathname);
+  if (hosted && isBattle) root.classList.add('fc-scaled');
+  try {
+    if (hosted) window.parent.postMessage({ fc: 'layout', designHeight: isBattle ? FC_BATTLE_DESIGN_HEIGHT : 0 }, '*');
+  } catch (e) {}
+
   setUiPad();
   window.addEventListener('resize', setUiPad);
   window.addEventListener('orientationchange', function () { setTimeout(setUiPad, 150); });

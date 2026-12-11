@@ -86,33 +86,33 @@ html.fc-mobile #settings-box button,
 html.fc-mobile #settings-box .s-toggle,
 html.fc-mobile #settings-box label { min-height: 44px; }
 
-/* ── 4. Battle ───────────────────────────────────────────────────── */
-html.fc-mobile #battle-screen {
+/* ── 4. Battle (direct-open phone layout; skipped when the host scales the desktop layout, see .fc-scaled) ───────────────────────────────────────────────────── */
+html.fc-mobile:not(.fc-scaled) #battle-screen {
   height: calc(100dvh - 52px - env(safe-area-inset-bottom, 0px));
 }
-html.fc-mobile #action-panel { padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box; }
-html.fc-mobile .action-btn { min-height: 44px; }
-html.fc-mobile .back-btn,
-html.fc-mobile .result-btn { min-height: 48px; }
-html.fc-mobile #skill-list, html.fc-mobile #item-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-html.fc-mobile .result-btn { margin-bottom: env(safe-area-inset-bottom, 0px); }
+html.fc-mobile:not(.fc-scaled) #action-panel { padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box; }
+html.fc-mobile:not(.fc-scaled) .action-btn { min-height: 44px; }
+html.fc-mobile:not(.fc-scaled) .back-btn,
+html.fc-mobile:not(.fc-scaled) .result-btn { min-height: 48px; }
+html.fc-mobile:not(.fc-scaled) #skill-list, html.fc-mobile:not(.fc-scaled) #item-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+html.fc-mobile:not(.fc-scaled) .result-btn { margin-bottom: env(safe-area-inset-bottom, 0px); }
 
 /* Landscape phones: the sidebar (diamond + 3 party cards) was taller than the
    screen, so everyone but the first party member sat under the action bar.
    Compact it so the whole party is visible at once. */
 @media (orientation: landscape) and (max-height: 520px) {
-  html.fc-mobile #party-hud { gap: 2px !important; padding: 4px 8px !important;
+  html.fc-mobile:not(.fc-scaled) #party-hud { gap: 2px !important; padding: 4px 8px !important;
     overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-  html.fc-mobile #party-diamond-formation { --diamond-s: min(30px, 7.6vh) !important; }
-  html.fc-mobile #party-stat-strip { gap: 3px !important; margin-top: 2px !important; }
-  html.fc-mobile .stat-chip { padding: 3px 8px !important; }
-  html.fc-mobile .stat-chip .chip-name { font-size: 0.72rem !important; line-height: 1.1 !important; margin: 0 !important; }
-  html.fc-mobile .stat-chip .stat-row { margin-bottom: 1px !important; }
-  html.fc-mobile .stat-chip .stat-label { font-size: 0.58rem !important; }
-  html.fc-mobile .stat-chip .stat-value { font-size: 0.66rem !important; }
+  html.fc-mobile:not(.fc-scaled) #party-diamond-formation { --diamond-s: min(30px, 7.6vh) !important; }
+  html.fc-mobile:not(.fc-scaled) #party-stat-strip { gap: 3px !important; margin-top: 2px !important; }
+  html.fc-mobile:not(.fc-scaled) .stat-chip { padding: 3px 8px !important; }
+  html.fc-mobile:not(.fc-scaled) .stat-chip .chip-name { font-size: 0.72rem !important; line-height: 1.1 !important; margin: 0 !important; }
+  html.fc-mobile:not(.fc-scaled) .stat-chip .stat-row { margin-bottom: 1px !important; }
+  html.fc-mobile:not(.fc-scaled) .stat-chip .stat-label { font-size: 0.58rem !important; }
+  html.fc-mobile:not(.fc-scaled) .stat-chip .stat-value { font-size: 0.66rem !important; }
 }
 /* Portrait phones: party strip can scroll if a 4th member joins */
-html.fc-mobile #party-hud { overscroll-behavior: contain; }
+html.fc-mobile:not(.fc-scaled) #party-hud { overscroll-behavior: contain; }
 
 /* ── 5. 16:9 UI area ─────────────────────────────────────────────────
    Backgrounds, art and overlays/backdrops stay full-bleed at native

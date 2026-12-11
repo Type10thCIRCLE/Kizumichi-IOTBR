@@ -157,6 +157,51 @@ window.addEventListener('beforeunload', () => { if (!suppressExitSave) saveProgr
 // Every DOM element the engine needs, grabbed once up front. If you rename
 // an id in the HTML, this is the line you'd need to update to match.
 const bgm              = document.getElementById("bgm");
+
+/* ── LOAD / MUSIC RELIABILITY ─────────────────────────────
+   Browsers (esp. mobile) refuse to start audio without a tap, drop audio when a
+   tab is backgrounded, and sometimes fail a request on a bad connection. Every
+   one of those used to leave the music dead until the player refreshed.
+   _startBgm() tries to play; if the browser says no, it waits for the player's
+   next tap/key and tries again. A failed track download is retried a few times. */
+let _musicGestureGo = null, _musicRetries = 0;
+function _startBgm() {
+  if (!bgm) return;
+  bgm.muted = false;
+  let p; try { p = bgm.play(); } catch (e) { p = null; }
+  if (p && p.then) p.then(_disarmMusicGesture, _armMusicGesture);
+}
+const _MUSIC_GESTURES = ['pointerdown', 'touchend', 'keydown', 'click'];
+function _armMusicGesture() {
+  if (_musicGestureGo) return;
+  _musicGestureGo = () => {
+    if (typeof sceneHasEnded !== 'undefined' && sceneHasEnded) return;
+    bgm.muted = false;
+    let p; try { p = bgm.play(); } catch (e) { p = null; }
+    if (p && p.then) p.then(_disarmMusicGesture, () => {}); // still blocked/not ready: keep waiting for the next tap
+  };
+  _MUSIC_GESTURES.forEach(ev => document.addEventListener(ev, _musicGestureGo, true));
+}
+function _disarmMusicGesture() {
+  if (!_musicGestureGo) return;
+  _MUSIC_GESTURES.forEach(ev => document.removeEventListener(ev, _musicGestureGo, true));
+  _musicGestureGo = null;
+}
+if (bgm) {
+  bgm.addEventListener('error', () => {
+    if (_musicRetries++ >= 3) return;
+    setTimeout(() => { try { bgm.load(); } catch (e) {} _startBgm(); }, 1500 * _musicRetries);
+  });
+  bgm.addEventListener('playing', () => { _musicRetries = 0; });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !bgm) return;
+  if (typeof sceneHasEnded !== 'undefined' && sceneHasEnded) return;
+  if (bgm.paused && bgm.currentSrc && bgm.volume > 0.001 && window._sceneHasLoaded) _startBgm();
+});
+// Tell the host page (index.html) this engine page is alive, so it can recover a hung load.
+function _fcPost(kind) { try { if (window.parent !== window) window.parent.postMessage({ fc: kind, path: location.pathname }, '*'); } catch (e) {} }
+_fcPost('boot');
 /* ── MUSIC CROSSFADE ─────────────────────────────────── */
 // Smoothly fades the current background track out, swaps the audio file,
 // then fades the new one back in — instead of an abrupt cut. Called from
@@ -185,7 +230,7 @@ function changeMusic(filename) {
       bgm.src  = newSrc;
       bgm.load();
       bgm.volume = 0;
-      bgm.play().catch(() => {});
+      _startBgm();
 
       // ── fade in ──────────────────────────────────────
       let vi = 0;
@@ -409,6 +454,7 @@ function _keepAlive(src, img) {
   while (_keepAliveImgs.size > KEEP_ALIVE_MAX) _keepAliveImgs.delete(_keepAliveImgs.keys().next().value);
 }
 
+const IMAGE_LOAD_TIMEOUT_MS = 8000;
 function preloadImage(src) {
   if (_preloadedImages.has(src)) {
     if (_keepAliveImgs.has(src)) return Promise.resolve();
@@ -418,9 +464,17 @@ function preloadImage(src) {
   const img = new Image();
   img.src = src;
   _keepAlive(src, img);
-  const mark = () => _preloadedImages.add(src);
-  if (img.decode) return img.decode().then(mark, mark); // resolve either way — a decode error shouldn't block the fade
-  return new Promise(res => { img.onload = img.onerror = () => { mark(); res(); }; });
+  const ok   = () => { _preloadedImages.add(src); };
+  // Failed request: don't remember it as loaded, so the next call tries again.
+  const fail = () => { _keepAliveImgs.delete(src); };
+  const loaded = img.decode
+    ? img.decode().then(ok, fail)
+    : new Promise(res => { img.onload = () => { ok(); res(); }; img.onerror = () => { fail(); res(); }; });
+  // A request that just hangs (bad signal) used to freeze the fade — and with it every
+  // later background change — until a refresh. Give up waiting after a few seconds and
+  // carry on; the browser keeps loading the image and paints it as soon as it arrives.
+  const giveUp = new Promise(res => setTimeout(res, IMAGE_LOAD_TIMEOUT_MS));
+  return Promise.race([loaded, giveUp]);
 }
 
 // Warm one background at a time, and never while a fade is running (painting a
@@ -1543,32 +1597,38 @@ function renderGroup(addCursor) {
   fitTextBlock();
 }
 
-// Keeps dialogue text fully inside the text box at any resolution or text-size
-// setting: it starts at the size the player chose (small/normal/large) and only
-// steps the font down, in small increments, if that specific line would overflow —
-// no scrollbar, no clipped text, and it never shrinks more than it has to.
+// Dialogue text always renders at the size the player chose (small/normal/large) —
+// it is never shrunk to fit. If a group of lines is taller than the text box, the box
+// scrolls instead. While lines are typing, the box follows the newest text unless the
+// player has scrolled up to re-read something.
+let textStickBottom = true;
+function updateTextScrollCue() {
+  const block = document.getElementById('text-block');
+  if (!block) return;
+  const more = block.scrollHeight - block.scrollTop - block.clientHeight > 6;
+  block.classList.toggle('more-below', more);
+}
 function fitTextBlock() {
   const block = document.getElementById('text-block');
   if (!block || !dialogueEl) return;
   const sizes = window.FC_TEXT_SIZES || { small: '0.95rem', normal: '1.1rem', large: '1.3rem' };
   const key = (window.FC_SETTINGS && window.FC_SETTINGS.textSize) || 'normal';
   const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  let px = parseFloat(sizes[key] || sizes.normal) * rootPx;
-  const floor = rootPx * 0.72;
+  const px = parseFloat(sizes[key] || sizes.normal) * rootPx;
   const lineHeights = window.FC_LINE_HEIGHTS || { small: 1.78, normal: 1.7, large: 1.5 };
   dialogueEl.style.lineHeight = lineHeights[key] || lineHeights.normal;
-  const cs = getComputedStyle(block);
-  const maxHpx = parseFloat(cs.maxHeight) || block.clientHeight;
-  const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-  const available = maxHpx - padV;
   dialogueEl.style.fontSize = px + 'px';
-  let guard = 0;
-  while (dialogueEl.scrollHeight > available && px > floor && guard < 40) {
-    px -= 1;
-    dialogueEl.style.fontSize = px + 'px';
-    guard++;
-  }
+  if (textStickBottom) block.scrollTop = block.scrollHeight;
+  updateTextScrollCue();
 }
+(function () {
+  const block = document.getElementById('text-block');
+  if (!block) return;
+  block.addEventListener('scroll', () => {
+    textStickBottom = block.scrollHeight - block.scrollTop - block.clientHeight < 8;
+    updateTextScrollCue();
+  }, { passive: true });
+})();
 window.fitTextBlock = fitTextBlock;
 window.addEventListener('resize', () => { if (typeof fitTextBlock === 'function') fitTextBlock(); });
 
@@ -1579,6 +1639,8 @@ function typeText(text) {
   const posInGroup = index % currentGroupSize();
   if (posInGroup === 0) {
     groupLines = [];
+    textStickBottom = true;
+    const _tb = document.getElementById('text-block'); if (_tb) _tb.scrollTop = 0;
     dialogueEl.style.opacity = '0';
     setTimeout(() => { dialogueEl.style.opacity = '1'; }, 80);
   }
@@ -1779,9 +1841,15 @@ function _inheritedBgFor(i) {
   return null;
 }
 
-window.addEventListener("load", () => {
-  bgm.muted = false;
-  bgm.play().catch(() => {});
+// Fade the page in and start the music. This used to run only on window 'load' — which
+// waits for every image *and audio file* (including the preloads started above), so on a
+// slow or flaky connection the screen could stay black forever. Now it runs on 'load' OR
+// after a short deadline, whichever comes first (once only).
+let _pageRevealed = false;
+function _revealPage() {
+  if (_pageRevealed) return;
+  _pageRevealed = true;
+  _startBgm();
   fadeOverlay.style.opacity = 0;
 
   // Sync standing portrait reveal with the fade-in (0.8s transition)
@@ -1789,7 +1857,11 @@ window.addEventListener("load", () => {
     window._sceneHasLoaded = true;
     // NVL: portrait handled by showScene
   }, 200);
-});
+  _fcPost('ready');
+}
+window.addEventListener("load", _revealPage);
+if (document.readyState === 'complete') _revealPage();
+setTimeout(_revealPage, 3500);
 
 /* ── BACK/FORWARD-CACHE FIX ──────────────────────────────────────
    Clicking back into this page can restore it from the browser's
@@ -1819,9 +1891,8 @@ window.addEventListener('pageshow', (event) => {
   const targetVol = (window.FC_SETTINGS && typeof window.FC_SETTINGS.musicVol === 'number')
     ? window.FC_SETTINGS.musicVol / 100
     : 0.7;
-  bgm.muted = false;
   bgm.volume = targetVol;
-  bgm.play().catch(() => {});
+  _startBgm();
 
   requestAnimationFrame(() => { fadeOverlay.style.opacity = 0; });
 });

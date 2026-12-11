@@ -1118,7 +1118,7 @@ body.portrait-transitioning #mobile-menu-btn {
 #nvl-overlay { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
 #nvl-curtain { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 80% at 50% 50%, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 50%, transparent 80%); pointer-events: none; }
 #text-block { position: relative; z-index: 2; padding: clamp(16px, 3vh, 48px) clamp(16px, 4vw, 48px); width: min(94vw, clamp(300px, 88vw, 980px));
-  max-width: 94vw; max-height: 90dvh; overflow: hidden; pointer-events: all; cursor: pointer; box-sizing: border-box; }
+  max-width: 94vw; max-height: 90dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(226,80,95,0.45) transparent; pointer-events: all; cursor: pointer; box-sizing: border-box; }
 #char-name { display: none !important; font-family: var(--font-head); font-size: 1.375rem; font-weight: 400; letter-spacing: 0.14em; color: var(--amber-hi); margin-bottom: 8px; min-height: 1.4em; text-shadow: 0 0 18px var(--amber-glow), 0 1px 6px rgba(0,0,0,0.8); display: none; }
 #char-name.visible { display: block; }
 #speaker-line { display: block; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0.75), var(--amber), rgba(226,80,95,0.15), transparent); margin-bottom: 12px; opacity: 0; transition: opacity 0.3s; }
@@ -1135,6 +1135,11 @@ body.portrait-transitioning #mobile-menu-btn {
 #typing-cursor { display: inline-block; width: 2px; height: 0.88em; background: transparent; margin-left: 2px; vertical-align: text-bottom; animation: blink 0.7s step-end infinite; }
 #typing-cursor.hidden { display: none; }
 #textbox-row { display: none !important; }
+/* Long text scrolls instead of shrinking; a soft fade at the bottom hints there is more */
+#text-block::-webkit-scrollbar { width: 4px; }
+#text-block::-webkit-scrollbar-thumb { background: rgba(226,80,95,0.45); border-radius: 2px; }
+#text-block::-webkit-scrollbar-track { background: transparent; }
+#text-block.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent 100%); }
 @media (min-width: 1024px) { #text-block { padding-bottom: clamp(28px, 5vh, 64px); } }
 
 #next-indicator {

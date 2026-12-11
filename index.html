@@ -184,6 +184,37 @@
         if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
         fitStage();
 
+        // Recovery for a page that hangs while loading (stalled request, engine.js that failed
+        // to download...): the story engine reports 'boot' and 'ready'; if 'ready' never comes,
+        // or the engine script is missing, reload just the game frame — at most twice per page.
+        function watchFrame(frame) {
+            let timer = null;
+            const key = p => 'fc_recover:' + p;
+            function recover(path) {
+                clearTimeout(timer);
+                const n = +(sessionStorage.getItem(key(path)) || 0);
+                if (n >= 2) return;
+                sessionStorage.setItem(key(path), n + 1);
+                try { frame.contentWindow.location.reload(); } catch (e) { frame.src = frame.src; }
+            }
+            window.addEventListener('message', e => {
+                if (e.source !== frame.contentWindow || !e.data || !e.data.fc) return;
+                if (e.data.fc === 'boot') {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => recover(e.data.path), 20000);
+                } else if (e.data.fc === 'ready') {
+                    clearTimeout(timer);
+                    sessionStorage.removeItem(key(e.data.path));
+                }
+            });
+            frame.addEventListener('load', () => {
+                try {
+                    const w = frame.contentWindow;
+                    if (w.FC_CONFIG && typeof w.FC_start !== 'function') recover(w.location.pathname);
+                } catch (e) {}
+            });
+        }
+
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => console.warn('Fullscreen failed:', err));
@@ -221,6 +252,7 @@
             document.body.classList.add('playing');
             fitStage();
             document.removeEventListener('keydown', startKeyHandler);
+            watchFrame(frame);
             frame.src = target;
         }
 

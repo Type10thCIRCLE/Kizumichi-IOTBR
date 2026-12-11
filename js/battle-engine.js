@@ -5360,13 +5360,16 @@ document.addEventListener('DOMContentLoaded', () => {
   el('btn-dodge' ).addEventListener('click', onDodge);
   el('btn-items' ).addEventListener('click', onItems);
 
+  // Keep retrying on every tap/key until the music is actually playing — a single
+  // one-shot attempt failed whenever the track hadn't finished loading yet.
+  const AUDIO_GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'];
   const startAudio = () => {
-    if (AUDIO.bgm && AUDIO.bgm.paused && !AUDIO.muted && !AUDIO._stopped) {
-      AUDIO.bgm.play().catch(() => {});
-    }
+    if (!AUDIO.bgm || AUDIO.muted || AUDIO._stopped) return;
+    if (!AUDIO.bgm.paused) { AUDIO_GESTURES.forEach(ev => document.removeEventListener(ev, startAudio, true)); return; }
+    const p = AUDIO.bgm.play();
+    if (p && p.then) p.then(() => AUDIO_GESTURES.forEach(ev => document.removeEventListener(ev, startAudio, true)), () => {});
   };
-  document.addEventListener('click', startAudio, { once: true });
-  document.addEventListener('keydown', startAudio, { once: true });
+  AUDIO_GESTURES.forEach(ev => document.addEventListener(ev, startAudio, true));
 
   startBattle();
 });

@@ -900,7 +900,7 @@ html { font-size: 16px; }
     fadeOverlay.classList.add('active');
     setTimeout(() => {
       window.close();
-      window.location.href = 'about:blank';
+      (window.top || window).location.href = 'about:blank';
     }, 800);
   });
 

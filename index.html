@@ -108,6 +108,17 @@
         #startScreen.leaving .notices { opacity: 0; transition: opacity 0.5s ease; }
         #startScreen.leaving.logo-fade #logo-img { opacity: 0; }
         #startScreen.leaving { pointer-events: none; }
+
+        /* Game frame: pages load here so fullscreen survives page changes */
+        #gameFrame {
+            position: fixed; inset: 0;
+            width: 100%; height: 100%;
+            border: 0; display: none;
+            background: #000;
+        }
+        body.playing #gameFrame { display: block; }
+        body.playing #startScreen { display: none; }
+        body.playing #fullscreenBtn { display: none; }
     </style>
 <script src="js/mobile.js"></script>
 </head>
@@ -128,6 +139,10 @@
             <p>Kizumichi is a work of fiction. Any resemblance to real persons or events is coincidental.</p>
         </div>
     </main>
+
+    <iframe id="gameFrame" title="Kizumichi"
+            allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock"
+            allowfullscreen></iframe>
 
     <script>
         function toggleFullscreen() {
@@ -155,12 +170,20 @@
         function redirectToLauncher() {
             let hasSave = false;
             try { hasSave = !!localStorage.getItem('fc_save'); } catch (e) {}
-            window.location.href = hasSave ? 'launcher.html' : 'c1.html';
+            const target = hasSave ? 'launcher.html' : 'c1.html';
+            // Browsers exit fullscreen on any top-level navigation, so the game runs
+            // inside an iframe and this page (the fullscreen element) never navigates.
+            const frame = document.getElementById('gameFrame');
+            frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) {} });
+            document.body.classList.add('playing');
+            document.removeEventListener('keydown', startKeyHandler);
+            frame.src = target;
         }
 
-        document.addEventListener('keydown', e => {
+        function startKeyHandler(e) {
             if (e.key.toLowerCase() === 's') startGame();
-        });
+        }
+        document.addEventListener('keydown', startKeyHandler);
     </script>
 
 </body>

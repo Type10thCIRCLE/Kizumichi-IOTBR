@@ -113,3 +113,49 @@ html.fc-mobile .result-btn { margin-bottom: env(safe-area-inset-bottom, 0px); }
 }
 /* Portrait phones: party strip can scroll if a 4th member joins */
 html.fc-mobile #party-hud { overscroll-behavior: contain; }
+
+/* ── 5. 16:9 UI area ─────────────────────────────────────────────────
+   Backgrounds, art and overlays/backdrops stay full-bleed at native
+   resolution. Interface elements are inset so they sit inside a centred
+   16:9 box. --fc-ui-pad comes from js/mobile.js (0 when the screen is
+   16:9 or narrower); the safe-area insets are respected on top of it. */
+html.fc-mobile {
+  --fc-pad-l: max(var(--fc-ui-pad, 0px), env(safe-area-inset-left, 0px));
+  --fc-pad-r: max(var(--fc-ui-pad, 0px), env(safe-area-inset-right, 0px));
+}
+
+/* Story pages */
+html.fc-mobile #nvl-overlay {
+  box-sizing: border-box;
+  padding-left: var(--fc-pad-l); padding-right: var(--fc-pad-r);
+}
+html.fc-mobile #text-block { width: min(100%, 980px); max-width: 100%; }
+html.fc-mobile #portrait-wrap { left: var(--fc-pad-l); right: var(--fc-pad-r); }
+html.fc-mobile #mobile-menu-btn {
+  right: var(--fc-pad-r);
+  width: 52px; padding: env(safe-area-inset-top, 0px) 0 0 0;
+}
+html.fc-mobile #pause-panel {
+  box-sizing: border-box;
+  padding-left: var(--fc-pad-l); padding-right: var(--fc-pad-r);
+}
+
+/* Battle */
+html.fc-mobile #battle-screen {
+  box-sizing: border-box;
+  padding-left: var(--fc-pad-l); padding-right: var(--fc-pad-r);
+}
+
+/* Launcher */
+html.fc-mobile #ui { padding-left: var(--fc-pad-l); padding-right: var(--fc-pad-r); box-sizing: border-box; }
+
+/* Chapter select */
+html.fc-mobile #topbar {
+  padding-left: calc(24px + var(--fc-pad-l)); padding-right: calc(24px + var(--fc-pad-r));
+}
+html.fc-mobile #chapter-select-layout { left: var(--fc-pad-l); right: var(--fc-pad-r); }
+html.fc-mobile #save-badge { right: var(--fc-pad-r); }
+
+/* Save viewer */
+html.fc-mobile .page-wrap { margin-left: var(--fc-pad-l); margin-right: var(--fc-pad-r); }
+

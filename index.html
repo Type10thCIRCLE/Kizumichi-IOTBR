@@ -119,6 +119,18 @@
         body.playing #gameFrame { display: block; }
         body.playing #startScreen { display: none; }
         body.playing #fullscreenBtn { display: none; }
+
+        /* ── Mobile: the frame stays full-bleed (native resolution); the pages
+           inside keep their UI within a 16:9 area (see css/mobile.css) ── */
+        html.fc-mobile body.playing { background: #000; overflow: hidden; }
+        /* Forced landscape: if the device is held in portrait (and the OS refused an
+           orientation lock, e.g. iOS), the frame is turned 90 degrees to fill the screen.
+           Width/height/left are set in px by fitStage(); a 90-degree turn stays pixel-exact,
+           so the game still renders at native resolution. */
+        html.fc-mobile body.playing.portrait #gameFrame {
+            right: auto; bottom: auto; top: 0;
+            transform-origin: 0 0; transform: rotate(90deg);
+        }
     </style>
 <script src="js/mobile.js"></script>
 </head>
@@ -145,6 +157,33 @@
             allowfullscreen></iframe>
 
     <script>
+        // Mobile: force landscape. 1) try a real orientation lock; 2) if the device is
+        // still in portrait, rotate the game frame to landscape ourselves.
+        function fitStage() {
+            if (!window.FC_IS_MOBILE) return;
+            const frame = document.getElementById('gameFrame');
+            const vv = window.visualViewport;
+            const W = Math.round(vv ? vv.width : window.innerWidth);
+            const H = Math.round(vv ? vv.height : window.innerHeight);
+            const portrait = H > W;
+            document.body.classList.toggle('portrait', portrait);
+            if (portrait) {
+                frame.style.width  = H + 'px';
+                frame.style.height = W + 'px';
+                frame.style.left   = W + 'px';
+            } else {
+                frame.style.width = frame.style.height = frame.style.left = '';
+            }
+        }
+        function lockLandscape() {
+            if (!window.FC_IS_MOBILE) return;
+            try { screen.orientation.lock('landscape').then(fitStage, () => {}); } catch (e) {}
+        }
+        window.addEventListener('resize', fitStage);
+        window.addEventListener('orientationchange', () => setTimeout(fitStage, 150));
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+        fitStage();
+
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => console.warn('Fullscreen failed:', err));
@@ -156,12 +195,16 @@
         document.addEventListener('fullscreenchange', () => {
             document.getElementById('fullscreenBtn').textContent =
                 document.fullscreenElement ? 'Exit Full Screen' : 'Enter Full Screen';
+            // Android Chrome only allows an orientation lock while fullscreen
+            if (document.fullscreenElement) lockLandscape();
+            fitStage();
         });
 
         function startGame() {
             const screen = document.getElementById('startScreen');
             if (screen.classList.contains('leaving')) return;
             screen.classList.add('leaving');
+            lockLandscape();
             setTimeout(() => screen.classList.add('logo-fade'), 600);
             setTimeout(redirectToLauncher, 1500);
         }
@@ -176,6 +219,7 @@
             const frame = document.getElementById('gameFrame');
             frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) {} });
             document.body.classList.add('playing');
+            fitStage();
             document.removeEventListener('keydown', startKeyHandler);
             frame.src = target;
         }

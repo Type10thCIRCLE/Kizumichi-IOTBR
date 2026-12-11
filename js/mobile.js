@@ -11,6 +11,7 @@
        so controller handling stays out of the touch menus)
      • adds  class="fc-mobile"  to <html>
      • loads css/mobile.css (every rule in it is scoped to .fc-mobile)
+     • publishes --fc-ui-pad (16:9 UI margin, see below)
      • makes sure the viewport meta has viewport-fit=cover so the
        safe-area insets (notch / home bar) are usable
    ════════════════════════════════════════════════════════════════════ */
@@ -53,4 +54,18 @@
     m.setAttribute('content', c);
   }
   fixViewport();
+
+  // ── 16:9 UI area ───────────────────────────────────────────────────
+  // Backgrounds / art stay full-bleed at the device's native resolution;
+  // only the interface is kept inside a centred 16:9 box. --fc-ui-pad is
+  // the left/right margin (px) left over when the screen is wider than
+  // 16:9 (0 on 16:9 or narrower, incl. portrait). mobile.css reads it.
+  function setUiPad() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var pad = Math.max(0, Math.floor((w - h * 16 / 9) / 2));
+    root.style.setProperty('--fc-ui-pad', pad + 'px');
+  }
+  setUiPad();
+  window.addEventListener('resize', setUiPad);
+  window.addEventListener('orientationchange', function () { setTimeout(setUiPad, 150); });
 })();

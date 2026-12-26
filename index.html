@@ -47,8 +47,8 @@
         @keyframes fadeIn { to { opacity: 1; } }
 
         #logo-img {
-            width: min(860px, 92vw);
-            max-height: 48vh;
+            width: min(980px, 94vw);
+            max-height: 54vh;
             object-fit: contain;
             transition: opacity 0.8s ease;
         }
@@ -124,7 +124,7 @@
            height so nothing is cut off. ── */
         @media (orientation: landscape) and (max-height: 520px) {
             html.fc-mobile #startScreen { gap: 2.5vh; padding: 2vh 1rem; }
-            html.fc-mobile #logo-img { max-height: 46vh; min-height: 0; }
+            html.fc-mobile #logo-img { max-height: 50vh; min-height: 0; }
             html.fc-mobile .credits { font-size: 0.65rem; }
             html.fc-mobile .actions { gap: 1vh; }
             html.fc-mobile #startBtn { font-size: 0.75rem; padding: 0.65rem 2.5rem; }
@@ -152,7 +152,7 @@
     <main id="startScreen">
         <img id="logo-img" src="FC-MEDIA/logo.png" alt="Kizumichi" draggable="false">
 
-        <p class="credits">Type 10th CIRCLE &amp; Studio Vernier Caliper &nbsp;·&nbsp; Written by Kestrel and Type 10th CIRCLE &nbsp;·&nbsp; Music by Kestrel</p>
+        <p class="credits">Type 10th CIRCLE &amp; Studio Vernier Caliper &nbsp;·&nbsp; Written by Karmin and Type 10th CIRCLE &nbsp;·&nbsp; Music by Karmin</p>
 
         <div class="actions">
             <button id="startBtn" onclick="startGame()">Click to Start</button>

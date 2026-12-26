@@ -120,8 +120,21 @@
         body.playing #startScreen { display: none; }
         body.playing #fullscreenBtn { display: none; }
 
+        /* ── Phones in landscape: the desktop start screen, scaled to the short
+           height so nothing is cut off. ── */
+        @media (orientation: landscape) and (max-height: 520px) {
+            html.fc-mobile #startScreen { gap: 2.5vh; padding: 2vh 1rem; }
+            html.fc-mobile #logo-img { max-height: 46vh; min-height: 0; }
+            html.fc-mobile .credits { font-size: 0.65rem; }
+            html.fc-mobile .actions { gap: 1vh; }
+            html.fc-mobile #startBtn { font-size: 0.75rem; padding: 0.65rem 2.5rem; }
+            html.fc-mobile #fullscreenBtn { font-size: 0.6rem; }
+            html.fc-mobile .notices { gap: 0; font-size: 0.6rem; line-height: 1.6; max-width: none; }
+        }
+
         /* ── Mobile: the frame stays full-bleed (native resolution); the pages
            inside keep their UI within a 16:9 area (see css/mobile.css) ── */
+
         html.fc-mobile body.playing { background: #000; overflow: hidden; }
         /* Forced landscape: if the device is held in portrait (and the OS refused an
            orientation lock, e.g. iOS), the frame is turned 90 degrees to fill the screen.

@@ -510,24 +510,19 @@ html { font-size: 16px; }
   .nav-btn:disabled { opacity: 0.35; }
 }
 
-/* ── Phones, landscape (short screens): one compact row, icon beside label,
-      logo shrunk so nothing is pushed off the bottom. ── */
+/* ── Phones, landscape (short screens): same look as desktop (icon above
+      label, thin separators, red rule, no boxes), scaled to fit. ── */
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
-  #logo-area { padding-top: max(2vh, env(safe-area-inset-top)); }
-  #logo-img { --logo-w: min(300px, 40vw, 46vh); }
+  #logo-area { padding-top: max(6vh, env(safe-area-inset-top)); min-height: 0; }
   #logo-rule, #version-badge { display: none; }
-  #nav-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  #nav-buttons { gap: 8px; padding: 0 max(16px, env(safe-area-inset-left)); flex-wrap: nowrap; }
-  .nav-sep { display: none; }
+  #nav-bar { padding-bottom: max(3vh, env(safe-area-inset-bottom)); }
+  #nav-buttons { flex-wrap: nowrap; }
+  .nav-sep { margin: 8px 0; }
   .nav-btn {
-    flex: 1 1 0; flex-direction: row; gap: 8px;
-    min-width: 0; min-height: 48px; padding: 8px 10px;
-    font-size: 0.72rem;
-    border: 1px solid rgba(226,80,95,0.28);
-    background: rgba(17,9,9,0.5);
+    flex: 0 1 auto; gap: 3px;
+    min-width: 108px; min-height: 52px; padding: 6px 24px;
+    font-size: 0.75rem;
   }
-  .nav-btn::after { display: none; }
-  #startBtn { flex: 1.4 1 0; border-color: var(--gold); background: rgba(226,80,95,0.14); }
   .nav-icon { font-size: 1rem; }
   #confirmBox { bottom: 18px; }
   #encPromptBox { padding: 14px 18px; }

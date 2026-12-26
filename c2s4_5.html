@@ -2031,9 +2031,14 @@ document.getElementById('pause-map').addEventListener('click', () => {
   setTimeout(() => { window.location.href = 'worldmap.html'; }, 800);
 });
 
+// Restart = reload this page from its first line. A reload resets music,
+// portraits, backgrounds, backlog and any one-off cinematics. Using the bare
+// pathname drops a ?scene=N left over from loading a save.
 document.getElementById('pause-restart').addEventListener('click', () => {
   closePause();
-  showScene(index);
+  fadeOverlay.style.opacity = 1;
+  if (typeof fadeOutAudio === 'function') fadeOutAudio(800);
+  setTimeout(() => { window.location.replace(window.location.pathname); }, 800);
 });
 
 document.getElementById('pause-mainmenu').addEventListener('click', () => {

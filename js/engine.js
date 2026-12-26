@@ -1939,9 +1939,17 @@ if (pauseMapBtn) pauseMapBtn.addEventListener('click', () => {
   setTimeout(() => { window.location.href = FC.mapFile || 'worldmap.html'; }, 800);
 });
 
+// Restart = reload this page from its first line. A reload resets music,
+// portraits, backgrounds, backlog and any one-off cinematics. Using the bare
+// pathname drops a ?scene=N left over from loading a save.
 document.getElementById('pause-restart').addEventListener('click', () => {
   closePause();
-  showScene(index);
+  sceneHasEnded = true;      // ignore advance input during the fade
+  suppressExitSave = true;   // don't let the exit handler save the old line
+  try { saveProgress(0); } catch (e) {}
+  fadeOverlay.style.opacity = 1;
+  if (typeof fadeOutAudio === 'function') fadeOutAudio(800);
+  setTimeout(() => { window.location.replace(window.location.pathname); }, 800);
 });
 
 const pauseMainMenuBtn = document.getElementById('pause-mainmenu');

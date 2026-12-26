@@ -2408,6 +2408,7 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
     sfxVol:    80,
     textSpeed: 3,   // 1–5
     textSize:  'normal', // small | normal | large
+    textAlign: 'left',   // left | center | right | justify
     skipSeen:  true,
     autoAdvance: false,
     skipEncounters: false
@@ -2439,6 +2440,27 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
       el.style.lineHeight = LINE_HEIGHTS[size] || LINE_HEIGHTS.normal;
     });
     if (typeof window.fitTextBlock === 'function') window.fitTextBlock();
+  }
+
+  // ── "Text Alignment" row — built here (like Skip Encounters below) so every
+  // chapter page gets it without its HTML being touched. Sits under Text Size.
+  const sizeRow = document.getElementById('sv-textsize') && document.getElementById('sv-textsize').closest('.s-row');
+  if (sizeRow) {
+    const row = document.createElement('div');
+    row.className = 's-row';
+    row.innerHTML =
+      '<div class="s-label-col"><span class="s-label">Text Alignment</span></div>' +
+      '<div class="s-seg" id="sv-textalign">' +
+        ['left', 'center', 'right', 'justify'].map(a =>
+          '<button type="button" class="s-seg-btn" data-align="' + a + '">' +
+          a.charAt(0).toUpperCase() + a.slice(1) + '</button>').join('') +
+      '</div>';
+    sizeRow.parentNode.insertBefore(row, sizeRow.nextSibling);
+  }
+  const alignBtns = document.querySelectorAll('#sv-textalign .s-seg-btn');
+  function applyTextAlign(align) {
+    if (dialogueEl) dialogueEl.style.textAlign = align;
+    alignBtns.forEach(b => b.classList.toggle('active', b.dataset.align === align));
   }
 
   // Expose speed so typeText can read it
@@ -2504,6 +2526,7 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
       b.classList.toggle('active', b.dataset.size === s.textSize);
     });
     applyTextSize(s.textSize);
+    applyTextAlign(s.textAlign);
   }
 
   function updateSetting(key, value) {
@@ -2560,6 +2583,13 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
       const size = this.dataset.size;
       updateSetting('textSize', size);
       applyTextSize(size);
+    });
+  });
+
+  alignBtns.forEach(b => {
+    b.addEventListener('click', function() {
+      updateSetting('textAlign', this.dataset.align);
+      applyTextAlign(this.dataset.align);
     });
   });
 

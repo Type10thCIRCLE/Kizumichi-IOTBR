@@ -1635,7 +1635,9 @@ h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:400}
 
 /* ── Text Alignment setting: which side of the screen the text, pause button
    and pause menu sit on (engine.js sets body[data-text-align]). The lines
-   inside the text box always read left-aligned. ── */
+   of text are aligned to the same choice. ── */
+html body[data-text-align="center"] #nvl-overlay :is(#text-block, #dialogue-text) { text-align: center; }
+html body[data-text-align="right"] #nvl-overlay :is(#text-block, #dialogue-text) { text-align: right; }
 html body[data-text-align] #nvl-overlay #text-block { width: min(50vw, 980px); }
 html body[data-text-align="center"] #nvl-overlay #text-block { align-self: center; }
 html body[data-text-align="right"] #nvl-overlay #text-block { align-self: flex-end; }

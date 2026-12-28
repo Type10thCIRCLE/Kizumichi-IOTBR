@@ -1,3 +1,7 @@
+// Auto-update: see sw.js. (Does nothing when opened straight from disk.)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.currentScript) {
+  navigator.serviceWorker.register(new URL('../sw.js', document.currentScript.src).href).catch(function () {});
+}
 /* ════════════════════════════════════════════════════════════════════
    KIZUMICHI — MOBILE LAYER
    ════════════════════════════════════════════════════════════════════

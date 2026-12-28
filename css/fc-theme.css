@@ -1633,17 +1633,26 @@ body.portrait-transitioning #mobile-menu-btn {
 }
 h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:400}
 
-/* ── Text Alignment setting: where the dialogue box sits (engine.js sets
-   data-align). Left is the normal layout. */
-html body #nvl-overlay #text-block[data-align="center"],
-html body #nvl-overlay #text-block[data-align="justify"] { align-self: center; }
-html body #nvl-overlay #text-block[data-align="right"] { align-self: flex-end; margin-right: 56px; }
-html.fc-mobile body #nvl-overlay #text-block[data-align="center"],
-html.fc-mobile body #nvl-overlay #text-block[data-align="right"] { width: min(60%, 980px); margin-right: 24px; }
-html.fc-mobile body #nvl-overlay #text-block[data-align="center"] { margin-right: 0; }
+/* ── Text Alignment setting: which side of the screen the text, pause button
+   and pause menu sit on (engine.js sets body[data-text-align]). The lines
+   inside the text box always read left-aligned. ── */
+html body[data-text-align] #nvl-overlay #text-block { width: min(50vw, 980px); }
+html body[data-text-align="center"] #nvl-overlay #text-block { align-self: center; }
+html body[data-text-align="right"] #nvl-overlay #text-block { align-self: flex-end; }
+html.fc-mobile body[data-text-align] #nvl-overlay #text-block { width: 60%; padding-right: 32px; }
 
-/* Phone: keep full-width lines from running under the pause button. */
-html.fc-mobile body #nvl-overlay #text-block:not([data-align="center"]):not([data-align="right"]) { padding-right: 60px; }
+/* Pause button: top corner away from the text */
+html body[data-text-align="right"] #mobile-menu-btn {
+  right: auto; left: 0; border-left: 0; border-right: 1px solid rgba(226,80,95,0.15); }
+html.fc-mobile body[data-text-align="right"] #mobile-menu-btn {
+  width: calc(52px + env(safe-area-inset-left, 0px));
+  padding: env(safe-area-inset-top, 0px) 0 0 env(safe-area-inset-left, 0px); }
+
+/* Pause menu: same side as the text */
+body[data-text-align="left"] #pause-nav-buttons { justify-content: flex-start; padding: 0 4vw; }
+body[data-text-align="right"] #pause-nav-buttons { justify-content: flex-end; padding: 0 4vw; }
+body[data-text-align="left"] :is(#pause-chapter-info, #pause-chapter-info-bar) { align-self: flex-start; text-align: left; padding-left: calc(4vw + 24px); }
+body[data-text-align="right"] :is(#pause-chapter-info, #pause-chapter-info-bar) { align-self: flex-end; text-align: right; padding-right: calc(4vw + 24px); }
 
 /* ── Settings controls: choice buttons are one joined strip of equal cells ── */
 #settings-box .s-seg { gap: 0; border: 1px solid rgba(226,80,95,0.3); border-radius: 4px; overflow: hidden; flex-shrink: 0; }

@@ -2408,7 +2408,7 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
     sfxVol:    80,
     textSpeed: 3,   // 1–5
     textSize:  'normal', // small | normal | large
-    textAlign: 'left',   // left | center | right | justify
+    textAlign: 'left',   // left | center | right — side of the screen
     skipSeen:  true,
     autoAdvance: false,
     skipEncounters: false
@@ -2451,7 +2451,7 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
     row.innerHTML =
       '<div class="s-label-col"><span class="s-label">Text Alignment</span></div>' +
       '<div class="s-seg" id="sv-textalign">' +
-        ['left', 'center', 'right', 'justify'].map(a =>
+        ['left', 'center', 'right'].map(a =>
           '<button type="button" class="s-seg-btn" data-align="' + a + '">' +
           a.charAt(0).toUpperCase() + a.slice(1) + '</button>').join('') +
       '</div>';
@@ -2459,11 +2459,10 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
   }
   const alignBtns = document.querySelectorAll('#sv-textalign .s-seg-btn');
   function applyTextAlign(align) {
-    if (dialogueEl) dialogueEl.style.textAlign = align;
-    // Move the whole text box too: aligning inside a wide box only shifts
-    // each paragraph's last line, which is barely visible.
-    const block = document.getElementById('text-block');
-    if (block) block.dataset.align = align;
+    if (align !== 'center' && align !== 'right') align = 'left';
+    // Where the text box sits on screen. On <body> too, so CSS can move the
+    // pause button and pause menu to match.
+    document.body.dataset.textAlign = align;
     if (typeof window.fitTextBlock === 'function') window.fitTextBlock();
     alignBtns.forEach(b => b.classList.toggle('active', b.dataset.align === align));
   }

@@ -2460,6 +2460,11 @@ backlogPanel.addEventListener('click', (e) => { if (e.target === backlogPanel) c
   const alignBtns = document.querySelectorAll('#sv-textalign .s-seg-btn');
   function applyTextAlign(align) {
     if (dialogueEl) dialogueEl.style.textAlign = align;
+    // Move the whole text box too: aligning inside a wide box only shifts
+    // each paragraph's last line, which is barely visible.
+    const block = document.getElementById('text-block');
+    if (block) block.dataset.align = align;
+    if (typeof window.fitTextBlock === 'function') window.fitTextBlock();
     alignBtns.forEach(b => b.classList.toggle('active', b.dataset.align === align));
   }
 

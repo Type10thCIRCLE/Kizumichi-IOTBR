@@ -1632,3 +1632,33 @@ body.portrait-transitioning #mobile-menu-btn {
   to   { -webkit-mask-position: 0 0%;   mask-position: 0 0%; }
 }
 h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:400}
+
+/* ── Text Alignment setting: where the dialogue box sits (engine.js sets
+   data-align). Left is the normal layout. */
+html body #nvl-overlay #text-block[data-align="center"],
+html body #nvl-overlay #text-block[data-align="justify"] { align-self: center; }
+html body #nvl-overlay #text-block[data-align="right"] { align-self: flex-end; margin-right: 56px; }
+html.fc-mobile body #nvl-overlay #text-block[data-align="center"],
+html.fc-mobile body #nvl-overlay #text-block[data-align="right"] { width: min(60%, 980px); margin-right: 24px; }
+html.fc-mobile body #nvl-overlay #text-block[data-align="center"] { margin-right: 0; }
+
+/* Phone: keep full-width lines from running under the pause button. */
+html.fc-mobile body #nvl-overlay #text-block:not([data-align="center"]):not([data-align="right"]) { padding-right: 60px; }
+
+/* ── Settings controls: choice buttons are one joined strip of equal cells ── */
+#settings-box .s-seg { gap: 0; border: 1px solid rgba(226,80,95,0.3); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+#settings-box #sv-textsize { width: 144px; }
+#settings-box #sv-textalign { width: 288px; }
+#settings-box .s-seg-btn {
+  flex: 1 1 0; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: 0;
+  letter-spacing: 0.06em; font-size: 0.62rem;
+}
+#settings-box .s-seg-btn + .s-seg-btn { border-left: 1px solid rgba(226,80,95,0.3); }
+#settings-box .s-seg-btn.active { background: #b93a4a; color: #fff; }
+/* don't let the pause buttons show through behind the settings */
+#pause-panel:has(> #settings-panel.open) > :not(#settings-panel) { visibility: hidden; }
+
+/* Phone toggles: larger, same shape as PC. */
+html.fc-mobile #settings-box .s-toggle { width: 52px; height: 28px; }
+html.fc-mobile #settings-box .s-toggle-thumb { width: 20px; height: 20px; top: 3px; left: 3px; }
+html.fc-mobile #settings-box .s-toggle input:checked ~ .s-toggle-track .s-toggle-thumb { transform: translateX(24px); }

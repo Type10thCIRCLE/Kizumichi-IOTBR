@@ -61,12 +61,15 @@ html.fc-mobile #settings-box {
   max-height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
 }
-html.fc-mobile .s-slider { width: min(46vw, 220px); min-height: 32px; }
-html.fc-mobile .s-slider::-webkit-slider-thumb { width: 24px; height: 24px; }
-html.fc-mobile .s-slider::-moz-range-thumb { width: 24px; height: 24px; }
-html.fc-mobile #settings-box button,
-html.fc-mobile #settings-box .s-toggle,
-html.fc-mobile #settings-box label { min-height: 44px; }
+/* Bigger touch targets without distorting the controls. */
+html.fc-mobile #settings-box .s-slider {
+  width: min(30vw, 220px); height: 4px; padding: 16px 0; box-sizing: content-box;
+  background-clip: content-box !important;
+}
+html.fc-mobile #settings-box .s-slider::-webkit-slider-thumb { width: 22px; height: 22px; }
+html.fc-mobile #settings-box .s-slider::-moz-range-thumb { width: 22px; height: 22px; }
+html.fc-mobile #settings-box .s-seg-btn { height: 40px; }
+html.fc-mobile #settings-box .s-key-chip { min-height: 36px; }
 
 /* ── 4. Battle (direct-open phone layout; skipped when the host scales the desktop layout, see .fc-scaled) ───────────────────────────────────────────────────── */
 html.fc-mobile:not(.fc-scaled) #battle-screen {

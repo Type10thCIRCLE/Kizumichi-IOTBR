@@ -2651,7 +2651,16 @@ const STEP_LIKES = {   // damage bonus at a character's preferred range
 const STEP_PATTERNS = {
   training_dummy:  ['half', 'full', ['none', 'full'], 'quarter'],
   rusted_sentinel: ['half', ['none', 'full'], 'quarter', 'full'],
-  zenis_duel:      [['none', 'full'], 'half', 'quarter', ['half', 'full']]
+  zenis_duel:      [['none', 'full'], 'half', 'quarter', ['half', 'full']],
+  anima_soldier:      ['half', 'quarter', 'none'],
+  anima_vanguard:     ['full', 'half', 'none'],
+  anima_lead_soldier: ['half', 'full', 'none'],
+  bl_pract:           ['quarter', 'none', 'quarter'],
+  anima_army_leader:  ['half', 'quarter', ['quarter', 'full']],
+  gate_warden:        ['none', 'half', 'full'],
+  chain_keeper:       ['quarter', 'quarter', ['quarter', 'half'], 'none'],
+  iron_custodian:     ['quarter', ['half', 'quarter'], 'full', ['none', 'half']],
+  zenis_anima2:       ['full', ['quarter', 'half'], ['none', 'full'], 'half']
 };
 const stepOf = u => u.step || 'none';
 const stepRange = (a, b) => STEP[stepOf(a)].range >= STEP[stepOf(b)].range ? stepOf(a) : stepOf(b);
@@ -2711,11 +2720,11 @@ function stepsPanel(char) {
     btn.innerHTML = '<span class="btn-icon">⇥</span> Step';
     box.insertBefore(btn, dodge);
     menu = document.createElement('div'); menu.id = 'step-menu';
-    menu.style.cssText = 'display:none;flex-direction:column;gap:4px';
+    menu.style.display = 'none';
     box.appendChild(menu);
   }
   const show = open => {
-    menu.style.display = open ? 'flex' : 'none';
+    menu.style.display = open ? 'grid' : 'none';
     [...box.children].forEach(c => { if (c !== menu && c.classList.contains('action-btn')) c.style.display = open ? 'none' : ''; });
   };
   show(false);
@@ -2726,7 +2735,7 @@ function stepsPanel(char) {
       const b = document.createElement('button'); b.className = 'action-btn'; b.textContent = text;
       b.disabled = off; if (off) b.style.opacity = '.4'; b.onclick = fn; menu.appendChild(b);
     };
-    Object.entries(STEP).forEach(([key, s]) => add(`${s.label} · ${s.cost}% ATB`, key === stepOf(char), () => {
+    Object.entries(STEP).forEach(([key, s]) => add(`${s.label} ${s.cost}%`, key === stepOf(char), () => {
       if (state.phase !== 'PLAYER_ACTION') return;
       show(false);
       char.step = key;

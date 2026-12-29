@@ -188,7 +188,7 @@ function initEnemies() {
   return BATTLE.enemies.map((key, i) => {
     const t = ENEMY_TEMPLATES[key];
     const base = {
-      ...t, id: `e${i}`, hp: t.maxHp,
+      ...t, id: `e${i}`, hp: t.maxHp, _templateKey: key,
       atb: Math.random() * 25,
       buffs: [], dead: false, isParty: false,
       atbMult: 1.0, defMult: 1.0, atkMult: 1.0,
@@ -302,7 +302,7 @@ async function resolveAction(actor, skill, targets) {
       continue;
     }
 
-    if (checkDodge(target)) {
+    if (checkDodge(target, actor, skill)) {
       addLog(`${target.name} evades the attack`, 'dodge');
       showFloat(target, 'EVADE', 'dodge');
       await wait(300);
@@ -504,6 +504,7 @@ function gameLoop(ts) {
       if (!c.isParty && !c.dead && !c.isDummy && c.atb >= 80 && !c.pendingSkill) {
         c.pendingSkill = aiChooseSkill(c);
       }
+      if (!c.isParty && !c.isChains) stepEnemy(c);
       if (c.atb >= 100 && !state.readyQueue.find(q => q.id === c.id)) {
         if (!c.isDummy) state.readyQueue.push(c);
       }

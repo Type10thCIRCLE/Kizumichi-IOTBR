@@ -3110,3 +3110,16 @@ body::after {
   #skill-list, #item-list, .menu-detail.swap > * { animation: none; }
 }
 h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:400}
+
+/* ── Steps: five commands, and the Step choices, each fit in one row ── */
+#action-panel #main-actions:has(#btn-step) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; flex: 1 1 auto; min-width: 0; }
+#action-panel #main-actions:has(#btn-step) .action-btn { min-width: 0; padding-left: 2px; padding-right: 2px; gap: 5px; white-space: nowrap; font-size: clamp(0.66rem, 1.5vw, 0.82rem); }
+#action-panel #step-menu { grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 620px) {
+  #action-panel #main-actions:has(#btn-step), #action-panel #step-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* step label sits on the name row, so party cards stay the same height */
+[id^="statchip-"] { position: relative; }
+[id^="statchip-"] > .step-tag { position: absolute; top: 6px; right: 26px; }
+
+#action-panel:has(#btn-step) { box-sizing: border-box !important; }

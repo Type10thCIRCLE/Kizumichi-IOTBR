@@ -2704,8 +2704,6 @@ function stepsDraw() {
   };
   state.party.forEach(m => {
     tag(document.getElementById(`statchip-${m.id}`), m);
-    const p = document.getElementById(`panel-${m.id}`);           // lean toward the enemy
-    if (p) { p.style.transition = 'translate .3s'; p.style.translate = `${STEP[stepOf(m)].range * 18}px 0`; }
   });
   state.enemies.forEach(e => tag(document.getElementById(`enemy-card-${e.id}`), e));
 }

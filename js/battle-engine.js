@@ -2634,6 +2634,116 @@ const ATB_RATE  = 0.00048;
 
 const CRIT_MULT = 1.75;
 
+// ── STEPS: positioning system. On only when the encounter sets steps: true ──
+const STEPS_ON = !!window.ENCOUNTER.steps;
+const STEP = {   // range: higher = closer. cost: ATB %. evade: chance while bracing
+  none:    { label: 'No Step', range: 0, cost: 15, evade: 0.70 },
+  quarter: { label: 'Quarter', range: 1, cost: 15, evade: 0.55 },
+  half:    { label: 'Half',    range: 2, cost: 30, evade: 0.40 },
+  full:    { label: 'Full',    range: 3, cost: 50, evade: 0.25 }
+};
+const STEP_BEATS = { full: 'quarter', quarter: 'half', half: 'full' };
+const STEP_LIKES = {   // damage bonus at a character's preferred range
+  shiki: { half: 1.2, full: 1.15 }, yumi: { full: 1.2 },
+  azar:  { quarter: 1.2 },          iris: { half: 1.15 }
+};
+// Fixed boss/enemy routines. ['none','full'] = a fake: shows the first, switches late.
+const STEP_PATTERNS = {
+  training_dummy:  ['half', 'full', ['none', 'full'], 'quarter'],
+  rusted_sentinel: ['half', ['none', 'full'], 'quarter', 'full'],
+  zenis_duel:      [['none', 'full'], 'half', 'quarter', ['half', 'full']]
+};
+const stepOf = u => u.step || 'none';
+const stepRange = (a, b) => STEP[stepOf(a)].range >= STEP[stepOf(b)].range ? stepOf(a) : stepOf(b);
+
+function stepMult(att, def) {
+  if (!STEPS_ON || !def || att.isParty === def.isParty) return 1;
+  const a = stepOf(att), d = stepOf(def);
+  let m = STEP_BEATS[a] === d ? 1.2 : STEP_BEATS[d] === a ? 0.8 : 1;
+  if (att.isParty) m *= (STEP_LIKES[att.id] || {})[stepRange(att, def)] || 1;
+  return m;
+}
+
+function stepEnemy(e) {
+  if (!STEPS_ON || e.dead) return;
+  if (e.pendingSkill && e.stepFor !== e.pendingSkill) {          // declares with its move
+    e.stepFor = e.pendingSkill;
+    const p = STEP_PATTERNS[e._templateKey] || ['quarter', 'half', 'none'];
+    const next = p[(e.stepTurn = (e.stepTurn ?? -1) + 1) % p.length];
+    e.step = [].concat(next)[0];
+    e.feint = Array.isArray(next) ? next[1] : null;
+    addLog(`${e.name} takes ${STEP[e.step].label}${e.feint ? ' … its weight shifts' : ''}`, 'system');
+    stepsDraw();
+  }
+  if (e.feint && e.atb >= 92) {                                   // the switch costs ATB
+    e.step = e.feint; e.feint = null; e.atb -= 10;
+    addLog(`${e.name} feints — ${STEP[e.step].label}!`, 'crit');
+    showFloat(e, 'FEINT', 'debuff');
+    stepsDraw();
+  }
+}
+
+function stepsDraw() {
+  if (!STEPS_ON) return;
+  const tag = (host, u) => {
+    if (!host) return;
+    let t = host.querySelector(':scope > .step-tag');
+    if (!t) { t = document.createElement('div'); t.className = 'step-tag'; host.appendChild(t);
+      t.style.cssText = 'font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;text-align:center;color:#f0b4ba;pointer-events:none'; }
+    const text = STEP[stepOf(u)].label + (u.feint ? ' ?' : '');
+    if (t.textContent !== text) t.textContent = text;
+  };
+  state.party.forEach(m => {
+    tag(document.getElementById(`statchip-${m.id}`), m);
+    const p = document.getElementById(`panel-${m.id}`);           // lean toward the enemy
+    if (p) { p.style.transition = 'translate .3s'; p.style.translate = `${STEP[stepOf(m)].range * 18}px 0`; }
+  });
+  state.enemies.forEach(e => tag(document.getElementById(`enemy-card-${e.id}`), e));
+}
+
+// The Step button and its four choices inside the action panel
+function stepsPanel(char) {
+  if (!STEPS_ON) return;
+  const dodge = document.getElementById('btn-dodge'), box = dodge.parentNode;
+  let btn = document.getElementById('btn-step'), menu = document.getElementById('step-menu');
+  if (!btn) {
+    btn = document.createElement('button'); btn.className = 'action-btn'; btn.id = 'btn-step';
+    btn.innerHTML = '<span class="btn-icon">⇥</span> Step';
+    box.insertBefore(btn, dodge);
+    menu = document.createElement('div'); menu.id = 'step-menu';
+    menu.style.cssText = 'display:none;flex-direction:column;gap:4px';
+    box.appendChild(menu);
+  }
+  const show = open => {
+    menu.style.display = open ? 'flex' : 'none';
+    [...box.children].forEach(c => { if (c !== menu && c.classList.contains('action-btn')) c.style.display = open ? 'none' : ''; });
+  };
+  show(false);
+  btn.classList.toggle('hidden', document.getElementById('btn-dodge').classList.contains('hidden'));
+  btn.onclick = () => {
+    menu.innerHTML = '';
+    const add = (text, off, fn) => {
+      const b = document.createElement('button'); b.className = 'action-btn'; b.textContent = text;
+      b.disabled = off; if (off) b.style.opacity = '.4'; b.onclick = fn; menu.appendChild(b);
+    };
+    Object.entries(STEP).forEach(([key, s]) => add(`${s.label} · ${s.cost}% ATB`, key === stepOf(char), () => {
+      if (state.phase !== 'PLAYER_ACTION') return;
+      show(false);
+      char.step = key;
+      state.readyQueue.shift();
+      char.atb = 100 - s.cost;                  // acts again once this refills
+      state.phase = 'IDLE';
+      closeActionPanel();
+      addLog(`${char.name} takes ${s.label}`, 'system');
+      render();
+      Gimmick.emit('actionPerformed', 'step');
+      scheduleLoop();
+    }));
+    add('Back', false, () => show(false));
+    show(true);
+  };
+}
+
 let state = {
   phase: 'IDLE',
   party: [],
@@ -2722,6 +2832,7 @@ function calcDamage(attacker, skill, defender) {
     }
   }
 
+  dmg = Math.round(dmg * stepMult(attacker, defender));
   return { dmg: Math.max(1, dmg), crit };
 }
 
@@ -2801,11 +2912,13 @@ function aiChooseTargets(skill) {
   return base;
 }
 
-function checkDodge(target) {
+function checkDodge(target, attacker, skill) {
   // Player dodge action
   if (target.dodging) {
     target.dodging = false;
-    return Math.random() < DODGE_CHANCE;
+    const odds = STEPS_ON && target.isParty && attacker && skill.target !== 'all'
+      ? STEP[stepRange(attacker, target)].evade : DODGE_CHANCE;
+    return Math.random() < odds;
   }
   // AP-based enemy evasion — scales with AP, bigger jump in red zone
   if (!target.isParty) {
@@ -2956,7 +3069,7 @@ async function resolveAction(actor, skill, targets) {
       continue;
     }
 
-    if (checkDodge(target)) {
+    if (checkDodge(target, actor, skill)) {
       addLog(`${target.name} evades the attack`, 'dodge');
       showFloat(target, 'EVADE', 'dodge');
       await wait(300);
@@ -3069,6 +3182,7 @@ function gameLoop(ts) {
       if (!c.isParty && !c.dead && c.atb >= 80 && !c.pendingSkill) {
         c.pendingSkill = aiChooseSkill(c);
       }
+      if (!c.isParty) stepEnemy(c);
       if (c.atb >= 100 && !state.readyQueue.find(q => q.id === c.id)) {
         state.readyQueue.push(c);
       }
@@ -3170,6 +3284,7 @@ function openActionPanel(char) {
     btnDodge.style.pointerEvents = 'auto';
   }
 
+  stepsPanel(char);
   Gimmick.emit('actionPanelOpened');
 }
 
@@ -5124,6 +5239,7 @@ function render() {
   _orig_render();
   positionDiamondFormation();
   state.party.forEach(mirrorStatChip);
+  stepsDraw();
 }
 
 /* ═════════════════════════════════════════════════════════════════════

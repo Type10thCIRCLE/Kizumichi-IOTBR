@@ -53,38 +53,45 @@ const TUT = {
 
   steps: [
     {
-      text: `Welcome to the <strong>Training Protocol</strong>. This is a safe environment to learn the battle system before your first real encounter.<br><br>Your party uses an <strong>Active Time Battle (ATB)</strong> system — each character has an AP gauge that fills automatically. When it reaches 100%, it's their turn to act.`,
-      highlight: `Watch the AP bars at the bottom of each character panel fill up. The fastest member acts first.`,
+      text: `Welcome to the <strong>Training Protocol</strong>. Each character has an <strong>ATB gauge</strong>. When it fills, it is their turn.`,
+      highlight: `Battles now turn on two things: timing and distance.`,
       btnLabel: 'Got it →'
     },
     {
-      text: `When a party member's AP fills, their <strong>action panel</strong> appears on the right. You have four options:<br><br><strong>▲ Attack</strong> — a basic physical strike<br><strong>◆ Skills</strong> — special abilities that cost MP<br><strong>◌ Evade</strong> — brace the whole party to dodge<br><strong>▣ Items</strong> — consumables for healing and buffs`,
-      highlight: `Wait for a character's AP gauge to fill, then the action panel will appear automatically.`,
+      text: `Your commands:<br><br><strong>▲ Attack</strong> · <strong>◆ Skills</strong> (cost MP)<br><strong>⇥ Step</strong> — change your distance<br><strong>◌ Evade</strong> — the party braces to dodge<br><strong>▣ Items</strong>`,
+      highlight: null,
       btnLabel: 'Ready →'
     },
     {
-      text: `Try using <strong>▲ Attack</strong> on the Training Dummy. Select Attack, then click the dummy to confirm the target.<br><br>Don't worry — the Dummy is built to absorb everything. It will not fall.`,
-      highlight: null,
-      btnLabel: null,
-      waitFor: 'attack'
+      text: `Start with <strong>▲ Attack</strong>: choose it, then click the Dummy.`,
+      highlight: null, btnLabel: null, waitFor: 'attack'
     },
     {
-      text: `Good hit. Now try using a <strong>Skill</strong>. Open the Skills menu and pick any skill for the active character. Skills cost MP but deal significantly more damage or apply powerful effects.`,
-      highlight: `Keep an eye on MP — if it runs low, use an Ether item to restore it.`,
-      btnLabel: null,
-      waitFor: 'skill'
+      text: `Now use <strong>⇥ Step</strong>. Quarter and No Step cost 15% of your gauge, Half 30%, Full 50%. You <strong>stay</strong> at that distance until you Step again.`,
+      highlight: `Shiki favors Half or Full, Yumi Full, Azar Quarter, Iris Half. Each hits harder there.`,
+      btnLabel: null, waitFor: 'step'
     },
     {
-      text: `Now try <strong>◌ Evade</strong>. This braces the entire party, giving them a high chance to dodge the next incoming attack. Use it when you see an enemy's intent bar turn red — that means a strike is imminent.`,
-      highlight: `Watch the enemy's small intent label. When it shows "▶ STRIKE", Evade is your best response.`,
-      btnLabel: null,
-      waitFor: 'dodge'
+      text: `Distance has a triangle:<br><br><strong>Full</strong> beats <strong>Quarter</strong><br><strong>Quarter</strong> beats <strong>Half</strong><br><strong>Half</strong> beats <strong>Full</strong><br><br>Winning deals 20% more damage, losing 20% less. No Step is neutral.`,
+      highlight: `The closer of the two steps decides the range between you.`,
+      btnLabel: 'Understood →'
     },
     {
-      text: `Excellent. Now open <strong>▣ Items</strong> and use any item on a party member — a Healing Ether will do. Items require you to select a target from your own party.`,
-      highlight: `Items don't end your turn in the usual sense — they consume your AP action slot just like attacks do.`,
-      btnLabel: null,
-      waitFor: 'item'
+      text: `Enemies Step too, and their card shows it. Some <strong>feint</strong>: a <strong>?</strong> appears and the log says their weight shifts. Near a full gauge, they switch.`,
+      highlight: `Feints follow a fixed pattern. Learn it.`,
+      btnLabel: 'Understood →'
+    },
+    {
+      text: `Try a <strong>◆ Skill</strong>.`,
+      highlight: null, btnLabel: null, waitFor: 'skill'
+    },
+    {
+      text: `Now <strong>◌ Evade</strong>. The closer the range, the weaker it is: 70% at No Step, then 55%, 40% and 25%. Attacks that hit everyone ignore distance (70%).`,
+      highlight: null, btnLabel: null, waitFor: 'dodge'
+    },
+    {
+      text: `Finally, open <strong>▣ Items</strong> and use one on a party member.`,
+      highlight: null, btnLabel: null, waitFor: 'item'
     },
     {
       text: `One final thing: <strong>Overdrive</strong>. When any party member's HP drops below <strong>30%</strong>, their Attack button transforms into a powerful Overdrive ability — unique to each character.<br><br>Overdrives can only be used once per battle, so time them wisely.`,
@@ -103,12 +110,13 @@ const TUT = {
     'attack': ['btn-attack'],
     'skill':  ['btn-skills'],
     'dodge':  ['btn-dodge'],
+    'step':   ['btn-step'],
     'item':   ['btn-items'],
     'boss':   [],
   },
 
   refreshButtonLocks() {
-    const allBtns = ['btn-attack', 'btn-skills', 'btn-dodge', 'btn-items'];
+    const allBtns = ['btn-attack', 'btn-skills', 'btn-step', 'btn-dodge', 'btn-items'];
     allBtns.forEach(id => {
       const btn = document.getElementById(id);
       if (!btn) return;

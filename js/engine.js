@@ -197,7 +197,7 @@ if (bgm) {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !bgm) return;
   if (typeof sceneHasEnded !== 'undefined' && sceneHasEnded) return;
-  if (bgm.paused && bgm.currentSrc && bgm.volume > 0.001 && window._sceneHasLoaded) _startBgm();
+  if (bgm.paused && _currentMusicSrc && bgm.currentSrc && bgm.volume > 0.001 && window._sceneHasLoaded) _startBgm();
 });
 // Tell the host page (index.html) this engine page is alive, so it can recover a hung load.
 function _fcPost(kind) { try { if (window.parent !== window) window.parent.postMessage({ fc: kind, path: location.pathname }, '*'); } catch (e) {} }
@@ -208,38 +208,46 @@ _fcPost('boot');
 // showScene() whenever a scene's `music` field differs from what's playing.
 let _currentMusicSrc = bgm.src;   // normalised absolute URL set by browser
 
+let _musicTimer = null;           // only ONE fade may ever be running
+
 function changeMusic(filename) {
-  const newSrc = 'FC-OST/' + filename;
+  const silent = !filename || filename === 'none';          // scene wants no music
+  const newSrc = silent ? '' : 'FC-OST/' + filename;
   // bgm.src is always absolute; compare with a normalised version of newSrc
-  const abs = new URL(newSrc, location.href).href;
+  const abs = silent ? '' : new URL(newSrc, location.href).href;
   if (abs === _currentMusicSrc) return;          // already playing this track
   _currentMusicSrc = abs;
 
+  // A newer change replaces any fade still in progress, so two tracks can
+  // never take turns starting over.
+  clearInterval(_musicTimer);
   const FADE_MS = 1200;
   const step    = 50;
-  const startVol = bgm.volume;
+  // Fade to the player's setting, not to wherever a half-finished fade left off
+  const fullVol = (window.FC_SETTINGS && typeof window.FC_SETTINGS.musicVol === 'number')
+    ? window.FC_SETTINGS.musicVol / 100 : 0.7;
+  const delta = Math.max(fullVol, 0.01) / (FADE_MS / step);
 
-  // ── fade out ─────────────────────────────────────────
-  let vol = startVol;
-  const fadeOut = setInterval(() => {
-    vol = Math.max(0, vol - startVol / (FADE_MS / step));
-    bgm.volume = vol;
-    if (vol <= 0) {
-      clearInterval(fadeOut);
-      bgm.pause();
-      bgm.src  = newSrc;
-      bgm.load();
-      bgm.volume = 0;
-      _startBgm();
+  const fadeIn = () => {
+    _musicTimer = setInterval(() => {
+      bgm.volume = Math.min(fullVol, bgm.volume + delta);
+      if (bgm.volume >= fullVol) clearInterval(_musicTimer);
+    }, step);
+  };
 
-      // ── fade in ──────────────────────────────────────
-      let vi = 0;
-      const fadeIn = setInterval(() => {
-        vi = Math.min(startVol, vi + startVol / (FADE_MS / step));
-        bgm.volume = vi;
-        if (vi >= startVol) clearInterval(fadeIn);
-      }, step);
-    }
+  // Changed back before the old track was swapped out: carry on, don't restart
+  if (abs && bgm.src === abs) { _startBgm(); fadeIn(); return; }
+
+  _musicTimer = setInterval(() => {
+    bgm.volume = Math.max(0, bgm.volume - delta);
+    if (bgm.volume > 0) return;
+    clearInterval(_musicTimer);
+    bgm.pause();
+    if (silent) return;
+    bgm.src = newSrc;
+    bgm.load();
+    _startBgm();
+    fadeIn();
   }, step);
 }
 

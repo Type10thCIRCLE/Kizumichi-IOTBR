@@ -1641,7 +1641,9 @@ html body[data-text-align="right"] #nvl-overlay :is(#text-block, #dialogue-text)
 html body[data-text-align] #nvl-overlay #text-block { width: min(50vw, 980px); }
 html body[data-text-align="center"] #nvl-overlay #text-block { align-self: center; }
 html body[data-text-align="right"] #nvl-overlay #text-block { align-self: flex-end; }
-html.fc-mobile body[data-text-align] #nvl-overlay #text-block { width: 60%; padding-right: 32px; }
+html.fc-mobile body[data-text-align] #nvl-overlay #text-block { width: 100%; padding-right: 60px; }
+html.fc-mobile body[data-text-align="right"] #nvl-overlay #text-block { padding-left: 60px; padding-right: 32px; }
+html.fc-mobile body[data-text-align="center"] #nvl-overlay #text-block { padding-left: 60px; }
 
 /* Pause button: top corner away from the text */
 html body[data-text-align="right"] #mobile-menu-btn {
